@@ -28,7 +28,7 @@ _A cena principal do aplicativo: a Lua 3D gerada pelo projeto e o painel com os 
 | Cena 3D | Terreno e globo lunar texturizados por código, céu estrelado, câmera e linha do tempo interativas |
 | Testes do núcleo | O núcleo científico roda sem DOM e tem testes próprios (`tests/core.test.js`) |
 
-![Relevo sombreado do terreno sintético gerado pelo núcleo do ARTEMIS](docs/artemis-terreno.png)
+<img src="docs/artemis-terreno.png" alt="Relevo sombreado do terreno sintético gerado pelo núcleo do ARTEMIS" width="420">
 
 _O relevo do terreno sintético (o DEM gerado pelo núcleo do projeto, com a grande cratera do Sítio A): é sobre esse terreno que o horizonte e a visibilidade são calculados._
 
