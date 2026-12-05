@@ -2,7 +2,7 @@
 
 Ferramenta 3D para explorar um terreno lunar e avaliar locais de pouso pela visibilidade do Sol e da Terra ao longo do tempo.
 
-![JavaScript](https://img.shields.io/badge/JavaScript--F7DF1E?style=flat&logo=javascript&logoColor=black) ![Three.js](https://img.shields.io/badge/Three.js--000000?style=flat&logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-testes-339933?style=flat&logo=nodedotjs&logoColor=white)
+<a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="30" alt="JavaScript"></a> <a href="https://threejs.org"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/threejs/threejs-original.svg" width="30" alt="Three.js"></a> <a href="https://nodejs.org"><img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" width="30" alt="Node.js"></a>
 
 ![A Lua 3D do ARTEMIS girando](docs/artemis-lua-girando.gif)
 
