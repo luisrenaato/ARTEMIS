@@ -1,1 +1,80 @@
-https://luisrenaato.github.io/ARTEMIS/
+# 🌙 ARTEMIS — Lunar Landing Site Navigator
+
+Ferramenta 3D para explorar um terreno lunar e avaliar locais de pouso pela visibilidade do Sol e da Terra ao longo do tempo.
+
+![JavaScript](https://img.shields.io/badge/JavaScript--F7DF1E?style=flat&logo=javascript&logoColor=black) ![Three.js](https://img.shields.io/badge/Three.js--000000?style=flat&logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-testes-339933?style=flat&logo=nodedotjs&logoColor=white)
+
+## 📋 Sobre
+
+O ARTEMIS é um navegador de locais de pouso lunar. Ele gera um terreno da Lua por código (um modelo digital de elevação sintético, com crateras), renderiza a cena em 3D no navegador e calcula, para cada local candidato, o perfil de horizonte em 360 graus e quanto tempo o Sol e a Terra ficam visíveis acima dele — informação que decide se um ponto serve para pousar, gerar energia e se comunicar com a Terra.
+
+Este é o **Incremento 1** do projeto: o algoritmo de horizonte e a visibilidade geométrica são reais; o relevo, a Lua, o Sol e a Terra são sintéticos e simulados (não são dados LOLA nem efemérides SPICE, como o próprio projeto avisa). O próximo passo planejado é trocar o terreno sintético por um recorte real do LOLA e as posições simuladas por efemérides SPICE.
+
+
+---
+
+## ✨ Funcionalidades
+
+| Funcionalidade | Descrição |
+|---|---|
+| Terreno procedural | DEM sintético de 128 x 128 pontos (40 x 40 km) com crateras de bacia, borda e ejecta geradas por código |
+| Perfil de horizonte | Horizonte calculado por ray marching com curvatura lunar, em 360 azimutes por local |
+| Visibilidade do Sol e da Terra | Séries temporais de visibilidade ao longo de um mês sinódico, com estados visível, parcial e oculto |
+| Métricas por local | Percentual de tempo visível, maior janela contínua e número de transições |
+| Cena 3D | Terreno e globo lunar texturizados por código, céu estrelado, câmera e linha do tempo interativas |
+| Testes do núcleo | O núcleo científico roda sem DOM e tem testes próprios (`tests/core.test.js`) |
+
+
+---
+
+## 🔭 Os locais candidatos
+
+| Local | Posição no terreno | Expectativa |
+|---|---|---|
+| Sítio A — piso da cratera | Depressão de 9 km de raio | Horizonte alto em todas as direções |
+| Sítio B — pico | Massivo isolado de cerca de 2 km | Horizonte baixo, Sol visível por mais tempo |
+| Sítio C — borda da cratera | Aresta entre a depressão e o terreno aberto | Caso intermediário |
+
+
+---
+
+## 🗂️ Estrutura do repositório
+
+| Caminho | O que é |
+|---|---|
+| `index.html` | Marcação da interface |
+| `css/style.css` | Estilos (paleta azul/amarelo em variáveis CSS) |
+| `js/core.js` | Núcleo científico, sem DOM: DEM sintético, horizonte por ray marching com curvatura, visibilidade do Sol e da Terra, janelas e métricas |
+| `js/procedural.js` | Lua (globo) e textura do terreno gerados por código |
+| `js/app.js` | Cena 3D, câmera, linha do tempo e painéis |
+| `tests/core.test.js` | Testes do núcleo científico |
+| `package.json` | Metadados do projeto e o script de testes |
+| `LEIA-ME.md` | Notas originais do projeto (o que é real e o que é demonstração) |
+
+
+---
+
+## 🛠️ Tecnologias
+
+| Tecnologia | Uso |
+|---|---|
+| JavaScript (puro) | Núcleo científico, geração procedural e interface |
+| Three.js (via CDN) | Cena 3D do terreno e do globo lunar |
+| HTML5 e CSS3 | Interface e estilos |
+| Node.js | Execução dos testes do núcleo |
+
+
+---
+
+## 🚀 Como executar
+
+1. Clone o repositório.
+2. Dê dois cliques em `index.html` (é preciso internet para carregar o Three.js via cdnjs).
+3. Para rodar os testes do núcleo: `npm test` (ou `node tests/core.test.js`).
+
+
+---
+
+## 📌 Status
+
+Incremento 1 concluído: três locais candidatos avaliáveis na cena 3D. Próximo passo planejado: dados reais (LOLA e SPICE) no lugar dos sintéticos.
