@@ -4,10 +4,6 @@ Ferramenta 3D para explorar um terreno lunar e avaliar locais de pouso pela visi
 
 ![JavaScript](https://img.shields.io/badge/JavaScript--F7DF1E?style=flat&logo=javascript&logoColor=black) ![Three.js](https://img.shields.io/badge/Three.js--000000?style=flat&logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-testes-339933?style=flat&logo=nodedotjs&logoColor=white)
 
-![A Lua 3D do ARTEMIS girando](docs/artemis-lua-girando.gif)
-
-_A Lua do ARTEMIS girando: o globo e o terreno são gerados por código, sem nenhuma imagem pronta._
-
 ## 📋 Sobre
 
 O ARTEMIS é um navegador de locais de pouso lunar. Ele gera um terreno da Lua por código (um modelo digital de elevação sintético, com crateras), renderiza a cena em 3D no navegador e calcula, para cada local candidato, o perfil de horizonte em 360 graus e quanto tempo o Sol e a Terra ficam visíveis acima dele — informação que decide se um ponto serve para pousar, gerar energia e se comunicar com a Terra.
@@ -50,6 +46,10 @@ _O relevo do terreno sintético (o DEM gerado pelo núcleo do projeto, com a gra
 ![Vista do terreno no polo sul, com o painel de dados do Sítio A](docs/artemis-polo-sul.png)
 
 _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do horizonte em 360 graus e a visibilidade do Sol e da Terra ao longo do tempo._
+
+![A Lua 3D do ARTEMIS girando](docs/artemis-lua-girando.gif)
+
+_A Lua do ARTEMIS girando: o globo e o terreno são gerados por código, sem nenhuma imagem pronta._
 
 
 ---
