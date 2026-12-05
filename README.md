@@ -73,10 +73,10 @@ _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do
 
 | Tecnologia | Uso |
 |---|---|
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg" width="18"> JavaScript (puro) | Núcleo científico, geração procedural e interface |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/threejs/threejs-original.svg" width="18"> Three.js (via CDN) | Cena 3D do terreno e do globo lunar |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg" width="18"> <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg" width="18"> HTML5 e CSS3 | Interface e estilos |
-| <img src="https://cdn.jsdelivr.net/gh/devicons/devicon/icons/nodejs/nodejs-original.svg" width="18"> Node.js | Execução dos testes do núcleo |
+| JavaScript (puro) | Núcleo científico, geração procedural e interface |
+| Three.js (via CDN) | Cena 3D do terreno e do globo lunar |
+| HTML5 e CSS3 | Interface e estilos |
+| Node.js | Execução dos testes do núcleo |
 
 
 ---
