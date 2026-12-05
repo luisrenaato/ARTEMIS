@@ -4,11 +4,19 @@ Ferramenta 3D para explorar um terreno lunar e avaliar locais de pouso pela visi
 
 ![JavaScript](https://img.shields.io/badge/JavaScript--F7DF1E?style=flat&logo=javascript&logoColor=black) ![Three.js](https://img.shields.io/badge/Three.js--000000?style=flat&logo=threedotjs&logoColor=white) ![Node.js](https://img.shields.io/badge/Node.js-testes-339933?style=flat&logo=nodedotjs&logoColor=white)
 
+![A Lua 3D do ARTEMIS girando](docs/artemis-lua-girando.gif)
+
+_A Lua do ARTEMIS girando: o globo e o terreno são gerados por código, sem nenhuma imagem pronta._
+
 ## 📋 Sobre
 
 O ARTEMIS é um navegador de locais de pouso lunar. Ele gera um terreno da Lua por código (um modelo digital de elevação sintético, com crateras), renderiza a cena em 3D no navegador e calcula, para cada local candidato, o perfil de horizonte em 360 graus e quanto tempo o Sol e a Terra ficam visíveis acima dele — informação que decide se um ponto serve para pousar, gerar energia e se comunicar com a Terra.
 
 Este é o **Incremento 1** do projeto: o algoritmo de horizonte e a visibilidade geométrica são reais; o relevo, a Lua, o Sol e a Terra são sintéticos e simulados (não são dados LOLA nem efemérides SPICE, como o próprio projeto avisa). O próximo passo planejado é trocar o terreno sintético por um recorte real do LOLA e as posições simuladas por efemérides SPICE.
+
+![Cena principal do ARTEMIS, com a Lua 3D e o painel dos sítios de demonstração](docs/artemis-cena.png)
+
+_A cena principal do aplicativo: a Lua 3D gerada pelo projeto e o painel com os sítios de demonstração (A, B e C)._
 
 
 ---
@@ -24,6 +32,10 @@ Este é o **Incremento 1** do projeto: o algoritmo de horizonte e a visibilidade
 | Cena 3D | Terreno e globo lunar texturizados por código, céu estrelado, câmera e linha do tempo interativas |
 | Testes do núcleo | O núcleo científico roda sem DOM e tem testes próprios (`tests/core.test.js`) |
 
+![Relevo sombreado do terreno sintético gerado pelo núcleo do ARTEMIS](docs/artemis-terreno.png)
+
+_O relevo do terreno sintético (o DEM gerado pelo núcleo do projeto, com a grande cratera do Sítio A): é sobre esse terreno que o horizonte e a visibilidade são calculados._
+
 
 ---
 
@@ -34,6 +46,10 @@ Este é o **Incremento 1** do projeto: o algoritmo de horizonte e a visibilidade
 | Sítio A — piso da cratera | Depressão de 9 km de raio | Horizonte alto em todas as direções |
 | Sítio B — pico | Massivo isolado de cerca de 2 km | Horizonte baixo, Sol visível por mais tempo |
 | Sítio C — borda da cratera | Aresta entre a depressão e o terreno aberto | Caso intermediário |
+
+![Vista do terreno no polo sul, com o painel de dados do Sítio A](docs/artemis-polo-sul.png)
+
+_Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do horizonte em 360 graus e a visibilidade do Sol e da Terra ao longo do tempo._
 
 
 ---
