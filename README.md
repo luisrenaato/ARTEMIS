@@ -30,6 +30,8 @@ _A cena principal do aplicativo: a Lua 3D gerada pelo projeto e o painel com os 
 | Visibilidade do Sol e da Terra | Séries temporais de visibilidade ao longo de um mês sinódico, com estados visível, parcial e oculto |
 | Métricas por local | Percentual de tempo visível, maior janela contínua e número de transições |
 | Cena 3D | Terreno e globo lunar texturizados por código, céu estrelado, câmera e linha do tempo interativas |
+| Acabamento 3D/fundo | Pipeline de cor sRGB + tone mapping ACES, halo de earthshine atrás do globo, borda do terreno que some no fundo, céu com Via Láctea, estrelas em duas camadas e cometas cenográficos |
+| Toque e acessibilidade | Pinça para zoom no celular, `prefers-reduced-motion` respeitado (sem rotação/cometas automáticos), aviso claro se o Three.js/WebGL não carregar |
 | Testes do núcleo | O núcleo científico roda sem DOM e tem testes próprios (`tests/core.test.js`) |
 
 <img src="docs/artemis-terreno.png" alt="Relevo sombreado do terreno sintético gerado pelo núcleo do ARTEMIS" width="420">
@@ -93,3 +95,5 @@ _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do
 ## 📌 Status
 
 Incremento 1 concluído: três locais candidatos avaliáveis na cena 3D. Próximo passo planejado: dados reais (LOLA e SPICE) no lugar dos sintéticos.
+
+Melhorias recentes de cena (sem mudar o núcleo científico nem as métricas): cor sRGB/ACES e texturas de albedo em sRGB, halo atrás da Lua, marcador do polo que some quando ele está atrás do globo, sombra visual do terreno com cache por azimute/elevação (menos ray marching por quadro), `dt` limitado ao voltar de outra aba, suavização de câmera independente da taxa de quadros, zoom por pinça e respeito a `prefers-reduced-motion`.

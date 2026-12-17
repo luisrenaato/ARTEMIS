@@ -40,7 +40,7 @@ function moonMaps(W,Hh){ // Lua procedural: relevo -> mapa normal; albedo com ma
 function moonTex(){const W=2048,Hh=1024,M=moonMaps(W,Hh),mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=Hh;return c;},ca=mk(),cn=mk(),ga=ca.getContext('2d'),gn=cn.getContext('2d'),ia=ga.createImageData(W,Hh),inn=gn.createImageData(W,Hh);
   for(let i=0;i<W*Hh;i++){const v=M.al[i]*255;ia.data[4*i]=v;ia.data[4*i+1]=v*.985;ia.data[4*i+2]=v*.96;ia.data[4*i+3]=255;}
   ga.putImageData(ia,0,0);inn.data.set(M.nrm);gn.putImageData(inn,0,0);
-  const ta=new THREE.CanvasTexture(ca),tn=new THREE.CanvasTexture(cn);ta.anisotropy=8;tn.anisotropy=8;return[ta,tn];}
+  const ta=new THREE.CanvasTexture(ca),tn=new THREE.CanvasTexture(cn);ta.anisotropy=8;tn.anisotropy=8;ta.encoding=THREE.sRGBEncoding;return[ta,tn];} // albedo em sRGB; normal map continua linear
 //MOON_END
 //PATCH_START
 function patchMaps(Nt){ // textura local do terreno (40 km): crateras pequenas + regolito. Procedural, não é dado real.
@@ -54,5 +54,5 @@ function patchMaps(Nt){ // textura local do terreno (40 km): crateras pequenas +
     nrm[o]=(nx*inv*.5+.5)*255;nrm[o+1]=(ny*inv*.5+.5)*255;nrm[o+2]=(inv*.5+.5)*255;nrm[o+3]=255;alb[o]=v;alb[o+1]=v*.985;alb[o+2]=v*.96;alb[o+3]=255;}}
   return{Nt,hf,al,nrm,alb};}
 function patchTex(){const Nt=1536,M=patchMaps(Nt),mk=()=>{const c=document.createElement('canvas');c.width=c.height=Nt;return c;},ca=mk(),cn=mk(),ga=ca.getContext('2d'),gn=cn.getContext('2d'),ia=ga.createImageData(Nt,Nt),inn=gn.createImageData(Nt,Nt);
-  ia.data.set(M.alb);inn.data.set(M.nrm);ga.putImageData(ia,0,0);gn.putImageData(inn,0,0);const ta=new THREE.CanvasTexture(ca),tn=new THREE.CanvasTexture(cn);ta.anisotropy=8;tn.anisotropy=8;return[ta,tn];}
+  ia.data.set(M.alb);inn.data.set(M.nrm);ga.putImageData(ia,0,0);gn.putImageData(inn,0,0);const ta=new THREE.CanvasTexture(ca),tn=new THREE.CanvasTexture(cn);ta.anisotropy=8;tn.anisotropy=8;ta.encoding=THREE.sRGBEncoding;return[ta,tn];}
 //PATCH_END
