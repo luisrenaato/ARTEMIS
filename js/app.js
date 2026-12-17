@@ -14,13 +14,21 @@ let sel=0,tH=0,playing=false,dirty=true,local=false,globe=true;
 const cv=$('c');let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(err){const e=$('glerr');if(e)e.hidden=false;throw err;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0; // cor mais rica, sem estourar o regolito
-const MAXAN=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+const MAXAN=Math.min(16,renderer.capabilities.getMaxAnisotropy());
+const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<700;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x02030a);scene.fog=new THREE.FogExp2(0x04060c,.0026);const cam=new THREE.PerspectiveCamera(40,1,.05,2000);
-const pos=new Float32Array(N*N*3),col=new Float32Array(N*N*3).fill(1),uv=new Float32Array(N*N*2),idx=[];
-for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=-SIZE/2+i*DX,y=-SIZE/2+j*DX;pos[3*k]=x;pos[3*k+1]=H[k];pos[3*k+2]=-y;uv[2*k]=i/(N-1);uv[2*k+1]=j/(N-1);
-  if(i<N-1&&j<N-1&&Math.hypot(-SIZE/2+(i+.5)*DX,-SIZE/2+(j+.5)*DX)<18.5){idx.push(k,k+1,k+N,k+1,k+N+1,k+N);}} // sentido anti-horário visto de cima (faces para cima)
+// Malha VISUAL densa (o núcleo científico continua no DEM 128x128): amostra o DEM + micro-relevo
+// e craterinhas só de desenho, para o polo não ficar facetado/pixelado no zoom.
+const VN=MOBILE?256:384,VDX=SIZE/(VN-1),vh=new Float32Array(VN*VN);
+for(let j=0;j<VN;j++)for(let i=0;i<VN;i++){const x=-SIZE/2+i*VDX,y=-SIZE/2+j*VDX;
+  vh[j*VN+i]=heightAt(x,y)+.045*(fb2(x*2.1+7,y*2.1,3)-.5)+.014*(fb2(x*8.5,y*8.5+3,3)-.5);}
+{const r=mkRng(99);for(let i=0;i<750;i++)stamp(vh,VN,-SIZE/2,VDX,[(r()-.5)*SIZE,(r()-.5)*SIZE,.04+Math.pow(r(),2)*.55,.22+.4*r(),0]);}
+const pos=new Float32Array(VN*VN*3),col=new Float32Array(VN*VN*3).fill(1),uv=new Float32Array(VN*VN*2),idx=[];
+for(let j=0;j<VN;j++)for(let i=0;i<VN;i++){const k=j*VN+i,x=-SIZE/2+i*VDX,y=-SIZE/2+j*VDX;pos[3*k]=x;pos[3*k+1]=vh[k];pos[3*k+2]=-y;uv[2*k]=i/(VN-1);uv[2*k+1]=j/(VN-1);
+  if(i<VN-1&&j<VN-1&&Math.hypot(-SIZE/2+(i+.5)*VDX,-SIZE/2+(j+.5)*VDX)<18.5){idx.push(k,k+1,k+VN,k+1,k+VN+1,k+VN);}} // sentido anti-horário visto de cima (faces para cima)
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
-const terr=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,color:0x9a9a9e,roughness:1,metalness:0}));scene.add(terr);
+const[ipA,ipN]=instantPatchTex();ipA.anisotropy=MAXAN;ipN.anisotropy=MAXAN;
+const terr=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:ipA,normalMap:ipN,normalScale:new THREE.Vector2(.95,.95),color:0xffffff,roughness:1,metalness:0}));scene.add(terr);
 
 // Lua do molde 3D enviado pelo Luis (moon_3_s9zv.stl): raio amostrado em icosfera de subdivisão 7
 // (163.842 vértices / 327.680 triângulos, js/moon-data.js). Albedo derivado da elevação e da curvatura
@@ -60,26 +68,38 @@ function moonGeo(){
 // Lua realista: mosaico LROC WAC 4K (NASA SVS CGI Moon Kit) + normal map gerado da elevação
 // LOLA + displacement do mesmo LOLA (molde real). Arquivos locais em assets/; se faltarem,
 // tenta a fonte NASA; se tudo falhar, volta ao molde STL com cor por vértice.
-const moonMat=new THREE.MeshStandardMaterial({color:0xc4c4c4,roughness:1,metalness:0,fog:false});
+const imTex=instantMoonTex();imTex.anisotropy=MAXAN;
+// map+emissiveMap desde o primeiro quadro: textura sempre, inclusive no lado escuro (earthshine)
+const moonMat=new THREE.MeshStandardMaterial({map:imTex,emissiveMap:imTex,emissive:0x2e2e2e,color:0xffffff,roughness:1,metalness:0,fog:false});
 const moon=new THREE.Mesh(new THREE.SphereGeometry(30,384,192),moonMat);
 moon.rotation.y=-.97; // lado visível (mares) voltado para a câmera inicial
 scene.add(moon);
 (function loadMoonTex(){
   const NASA='https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a000000/a004700/a004720/';
-  const jobs=[
-    ['assets/moon-color-4k.jpg',NASA+'lroc_color_poles_4k.tif?w=4096',t=>{t.encoding=THREE.sRGBEncoding;moonMat.map=t;}],
-    ['assets/moon-normal-4k.jpg',null,t=>{moonMat.normalMap=t;moonMat.normalScale=new THREE.Vector2(1.15,1.15);}],
-    ['assets/moon-height-2k.jpg',NASA+'ldem_16_uint.tif?w=2048',t=>{moonMat.displacementMap=t;moonMat.displacementScale=.85;moonMat.displacementBias=-.25;moonMat.bumpMap=t;moonMat.bumpScale=.6;}]];
-  let failed=false;
-  jobs.forEach(([local,remote,apply])=>{
-    const tryLoad=(url,next)=>new THREE.TextureLoader().load(url,t=>{t.anisotropy=MAXAN;apply(t);moonMat.needsUpdate=true;},undefined,next);
-    tryLoad(local,()=>{if(remote)tryLoad(remote,()=>{if(apply===jobs[0][2])fallback();});}); // só a cor é essencial; normal/altura são reforço
+  const loadImg=(local,remote)=>new Promise(res=>{const im=new Image();im.crossOrigin='anonymous';
+    im.onload=()=>res(im);im.onerror=()=>{if(remote&&im.src.indexOf(remote)<0)im.src=remote;else res(null);};im.src=local;});
+  const asTex=(img,srgb)=>{const t=new THREE.Texture(img);t.anisotropy=MAXAN;
+    t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
+    if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t;};
+  Promise.all([
+    loadImg('assets/moon-color-4k.jpg',NASA+'lroc_color_poles_4k.tif?w=4096'),
+    loadImg('assets/moon-normal-4k.jpg',null),
+    loadImg('assets/moon-height-2k.jpg',NASA+'ldem_16_uint.tif?w=2048')
+  ]).then(([color,normal,height])=>{
+    if(color){const t=asTex(color,true);moonMat.map=t;moonMat.emissiveMap=t;}
+    else{moon.geometry.dispose();moon.geometry=moonGeo();moonMat.map=null;moonMat.emissiveMap=null;moonMat.vertexColors=true;}
+    if(normal){moonMat.normalMap=asTex(normal,false);moonMat.normalScale=new THREE.Vector2(1.15,1.15);}
+    if(height){const t=asTex(height,false);moonMat.displacementMap=t;moonMat.displacementScale=.85;moonMat.displacementBias=-.25;moonMat.bumpMap=t;moonMat.bumpScale=.6;}
+    moonMat.needsUpdate=true;
+    // Terreno do polo: mesma imagem NASA vira textura em alta resolução (4096 desktop / 2048 celular)
+    const size=Math.min(MOBILE?2048:4096,renderer.capabilities.maxTextureSize);
+    if(color){const[a,n]=nasaPatchTex(color,normal,size);a.anisotropy=MAXAN;n.anisotropy=MAXAN;
+      terr.material.map=a;terr.material.normalMap=n;terr.material.needsUpdate=true;}
+    else{const[a,n]=patchTex();a.anisotropy=MAXAN;n.anisotropy=MAXAN;
+      terr.material.map=a;terr.material.normalMap=n;terr.material.needsUpdate=true;}
   });
-  function fallback(){if(failed)return;failed=true;
-    if(!moonMat.map){moon.geometry.dispose();moon.geometry=moonGeo();moonMat.vertexColors=true;moonMat.needsUpdate=true;}}
 })();
-setTimeout(()=>{const [a,n]=patchTex(),m=terr.material;m.map=a;m.normalMap=n;m.normalScale=new THREE.Vector2(1.2,1.2);m.color.set(0xffffff);m.needsUpdate=true;},600);
-const dl=new THREE.DirectionalLight(0xfff4e0,2.15),amb=new THREE.AmbientLight(0x8d97ab,.18);dl.position.set(85,-18,55);scene.add(dl,amb,new THREE.HemisphereLight(0x9ccaff,0x1a1408,.07)); // Sol duro, terminador marcado, earthshine bem fraca
+const dl=new THREE.DirectionalLight(0xfff4e0,2.15),amb=new THREE.AmbientLight(0xa9adb4,.18),hemi=new THREE.HemisphereLight(0x9ccaff,0x1a1408,.07);dl.position.set(85,-18,55);scene.add(dl,amb,hemi); // Sol duro, terminador marcado, earthshine bem fraca
 const galaxy=makeGalaxy();scene.add(galaxy.group,galaxy.band); // galáxia espiral 3D de partículas, girando (js/galaxy.js)
 const dotT=(()=>{const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(k);})();
 function starLayer(n,seed){const a=new Float32Array(n*3);let sd=seed;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -100,7 +120,7 @@ function stepComets(dt){for(const c of comets){
 function glow(rgb,sz){const k=document.createElement('canvas');k.width=k.height=128;const g=k.getContext('2d'),r=g.createRadialGradient(64,64,0,64,64,64);
   r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.12,'rgba('+rgb+',1)');r.addColorStop(.32,'rgba('+rgb+',.32)');r.addColorStop(1,'rgba('+rgb+',0)');g.fillStyle=r;g.fillRect(0,0,128,128);
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.scale.set(sz,sz,1);scene.add(sp);return sp;}
-const sunO=glow('255,200,87',9),earO=glow('156,202,255',6);
+const sunO=glow('255,200,87',4.2),earO=glow('156,202,255',3.2);sunO.material.opacity=.8;earO.material.opacity=.8; // brilho não lava a textura no zoom
 const markers=SITES.map(s=>{const g=glow('255,255,255',2.2);g.position.set(s.x,s.z+.3,-s.y);return g;});
 const pole=glow('227,197,143',3.4);pole.position.set(0,-30.8,0);
 const halo=glow('120,170,255',82);halo.material.opacity=.32; // halo de earthshine atrás do globo (o centro fica oculto pela Lua)
@@ -109,15 +129,23 @@ function updateTerrain(az,el){ // o Sol vira luz direcional; a sombra por vérti
   const a=az*Math.PI/180,e=el*Math.PI/180,sx=Math.cos(e)*Math.sin(a),sy=Math.cos(e)*Math.cos(a),sz=Math.sin(e);
   if(!globe)dl.position.set(sx*100,sz*100,-sy*100);
   const key=Math.round(az)+':'+Math.round(el*2);if(key===_shKey)return;_shKey=key; // cache: não refaz 16k ray marchings a cada quadro (sombra visual; métricas intactas)
-  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=-SIZE/2+i*DX,y=-SIZE/2+j*DX,lit=el>horizonAt(x,y,az,0,30,DX*1.5),q=Math.max(0,Math.min(1,(Math.hypot(x,y)-11)/7.5)),fade=1-.88*q*q*(3-2*q),v=(lit?1:.3)*fade;
-    col[3*k]=v;col[3*k+1]=v;col[3*k+2]=v*(lit?1:1.08);} // borda escurece e some no fundo, sem corte serrilhado aparente
+  const sh=new Float32Array(N*N);
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-SIZE/2+i*DX,y=-SIZE/2+j*DX,lit=el>horizonAt(x,y,az,0,30,DX*1.5);
+    sh[j*N+i]=lit?1:.45;} // sombra não é breu: a textura continua legível no polo
+  for(let j=0;j<VN;j++)for(let i=0;i<VN;i++){const k=j*VN+i,x=-SIZE/2+i*VDX,y=-SIZE/2+j*VDX;
+    const fx=Math.min(N-1.001,Math.max(0,(x+SIZE/2)/DX)),fy=Math.min(N-1.001,Math.max(0,(y+SIZE/2)/DX));
+    const i0=Math.floor(fx),j0=Math.floor(fy),u=fx-i0,vv=fy-j0;
+    const lit=sh[j0*N+i0]*(1-u)*(1-vv)+sh[j0*N+i0+1]*u*(1-vv)+sh[(j0+1)*N+i0]*(1-u)*vv+sh[(j0+1)*N+i0+1]*u*vv;
+    const q=Math.max(0,Math.min(1,(Math.hypot(x,y)-11)/7.5)),fade=1-.88*q*q*(3-2*q),v=lit*fade;
+    col[3*k]=v;col[3*k+1]=v;col[3*k+2]=v*1.04;} // borda escurece e some no fundo, sem corte serrilhado aparente
   geo.attributes.color.needsUpdate=true;}
-function setLights(){if(globe){dl.position.set(85,-18,55);dl.intensity=2.15;amb.intensity=.18;}else{dl.intensity=3;amb.intensity=.5;}}
+function setLights(){if(globe){dl.position.set(85,-18,55);dl.intensity=2.15;amb.intensity=.18;hemi.intensity=.07;}
+  else{dl.intensity=2.7;amb.intensity=.8;hemi.intensity=.25;}} // polo legível: textura visível mesmo com Sol rasante
 
 // ---- Câmera orbital ----
 let lastInt=0;
 const cs={th:.6,ph:2.45,r:95,tx:0,ty:0,tz:0,gth:.6,gph:2.45,gr:95,gtx:0,gty:0,gtz:0};
-function setCam(){const s=SITES[sel];if(globe){cs.gtx=0;cs.gty=0;cs.gtz=0;cs.gr=95;cs.gph=2.45;}else if(local){cs.gtx=s.x;cs.gty=s.z;cs.gtz=-s.y;cs.gr=11;cs.gph=1.35;}else{cs.gtx=0;cs.gty=0;cs.gtz=0;cs.gr=50;cs.gph=1.2;}}
+function setCam(){const s=SITES[sel];if(globe){cs.gtx=0;cs.gty=0;cs.gtz=0;cs.gr=95;cs.gph=2.45;}else if(local){cs.gtx=s.x;cs.gty=s.z;cs.gtz=-s.y;cs.gr=11;cs.gph=1.12;}else{cs.gtx=0;cs.gty=0;cs.gtz=0;cs.gr=50;cs.gph=.98;}} // polo menos deitado: superfície/textura de frente, não só a borda
 let drag=null;const ptrs=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{lastInt=performance.now();ptrs.set(e.pointerId,[e.clientX,e.clientY]);drag=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';
   if(ptrs.size===2){const p=[...ptrs.values()];pinch=Math.hypot(p[0][0]-p[1][0],p[0][1]-p[1][1]);}});

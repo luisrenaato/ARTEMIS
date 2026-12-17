@@ -56,3 +56,42 @@ function patchMaps(Nt){ // textura local do terreno (40 km): crateras pequenas +
 function patchTex(){const Nt=1536,M=patchMaps(Nt),mk=()=>{const c=document.createElement('canvas');c.width=c.height=Nt;return c;},ca=mk(),cn=mk(),ga=ca.getContext('2d'),gn=cn.getContext('2d'),ia=ga.createImageData(Nt,Nt),inn=gn.createImageData(Nt,Nt);
   ia.data.set(M.alb);inn.data.set(M.nrm);ga.putImageData(ia,0,0);gn.putImageData(inn,0,0);const ta=new THREE.CanvasTexture(ca),tn=new THREE.CanvasTexture(cn);ta.anisotropy=8;tn.anisotropy=8;ta.encoding=THREE.sRGBEncoding;return[ta,tn];}
 //PATCH_END
+
+// ---- Texturas imediatas + detalhe em alta resolução (sem fase lisa/sem textura) ----
+function _cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h||w;return c;}
+function _speckle(g,W,Hh,n,r,alpha){for(let i=0;i<n;i++){const v=r()<.5?0:255;g.fillStyle='rgba('+v+','+v+','+v+','+(alpha*(.4+r()))+')';
+  g.fillRect(r()*W,r()*Hh,1+r()*2,1+r()*2);}}
+function _craters(g,W,Hh,n,r,rMax,normal,alpha){alpha=alpha||1;g.save();g.globalAlpha=alpha;for(let i=0;i<n;i++){const x=r()*W,y=r()*Hh,rad=1.5+Math.pow(r(),2.2)*rMax;
+  if(normal){g.strokeStyle='rgba(96,164,255,.55)';g.lineWidth=Math.max(1,rad*.22);
+    g.beginPath();g.arc(x,y,rad,Math.PI*.7,Math.PI*1.7);g.stroke();
+    g.strokeStyle='rgba(172,92,255,.55)';g.beginPath();g.arc(x,y,rad,-Math.PI*.3,Math.PI*.7);g.stroke();}
+  else{g.fillStyle='rgba(40,38,36,.16)';g.beginPath();g.arc(x,y,rad,0,6.283);g.fill();
+    g.strokeStyle='rgba(0,0,0,.30)';g.lineWidth=Math.max(1,rad*.20);
+    g.beginPath();g.arc(x,y,rad,Math.PI*.65,Math.PI*1.65);g.stroke();
+    g.strokeStyle='rgba(255,255,255,.34)';g.beginPath();g.arc(x,y,rad,-Math.PI*.35,Math.PI*.65);g.stroke();}}g.restore();}
+function instantMoonTex(){ // textura procedural síncrona: o globo nunca aparece liso enquanto a NASA 4K baixa
+  const W=1024,Hh=512,c=_cnv(W,Hh),g=c.getContext('2d'),r=mkRng(41);
+  const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#a9a59d');gr.addColorStop(.5,'#bdb9b1');gr.addColorStop(1,'#98948d');
+  g.fillStyle=gr;g.fillRect(0,0,W,Hh);
+  const maria=[[430,205,165],[545,250,120],[650,215,82],[350,285,86],[720,300,62],[505,150,58],[255,220,52]];
+  for(const[x,y,rad]of maria){const rg=g.createRadialGradient(x,y,rad*.15,x,y,rad);
+    rg.addColorStop(0,'rgba(74,70,66,.88)');rg.addColorStop(.75,'rgba(84,80,76,.72)');rg.addColorStop(1,'rgba(84,80,76,0)');
+    g.fillStyle=rg;g.beginPath();g.arc(x,y,rad,0,6.283);g.fill();}
+  _speckle(g,W,Hh,9000,r,.16);_craters(g,W,Hh,650,r,13,false);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;}
+function instantPatchTex(){ // terreno texturizado desde o primeiro quadro (a versão NASA em alta resolução entra depois)
+  const S=1024,ca=_cnv(S),cn=_cnv(S),ga=ca.getContext('2d'),gn=cn.getContext('2d'),r=mkRng(97);
+  ga.fillStyle='#9a9a9e';ga.fillRect(0,0,S,S);gn.fillStyle='rgb(128,128,255)';gn.fillRect(0,0,S,S);
+  _speckle(ga,S,S,16000,r,.18);_craters(ga,S,S,520,r,26,false);
+  const r2=mkRng(97);_craters(gn,S,S,520,r2,26,true);
+  const ta=new THREE.CanvasTexture(ca),tn=new THREE.CanvasTexture(cn);ta.encoding=THREE.sRGBEncoding;return[ta,tn];}
+function nasaPatchTex(colorImg,normalImg,size){ // recorte das terras altas do sul (NASA) + detalhe fino desenhado em alta resolução
+  const mk=(img,normal)=>{const c=_cnv(size),g=c.getContext('2d');
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    if(img){const sx=img.width*.562,sy=img.height*.562,s=Math.min(img.width*.1875,img.height*.375);
+      g.drawImage(img,sx,sy,s,s,0,0,size,size);}
+    else{g.fillStyle=normal?'rgb(128,128,255)':'#9a9a9e';g.fillRect(0,0,size,size);}
+    if(!normal)_speckle(g,size,size,size*13,mkRng(555),.13);
+    _craters(g,size,size,Math.round(size*.22),mkRng(1234),size*.010,normal,normal?.5:.38); // mesma semente: cratera do albedo casa com a do normal
+    const t=new THREE.CanvasTexture(c);if(!normal)t.encoding=THREE.sRGBEncoding;return t;};
+  return[mk(colorImg,false),mk(normalImg,true)];}
