@@ -46,9 +46,9 @@ function moonTex(){const W=2048,Hh=1024,M=moonMaps(W,Hh),mk=()=>{const c=documen
 function patchMaps(Nt){ // textura local do terreno (40 km): crateras pequenas + regolito. Procedural, não é dado real.
   const ps=SIZE/Nt,x0=-SIZE/2+ps/2,hf=new Float32Array(Nt*Nt),al=new Float32Array(Nt*Nt),r=mkRng(77);
   for(let j=0;j<Nt;j++)for(let i=0;i<Nt;i++){const x=x0+i*ps,y=x0+j*ps,k=j*Nt+i;al[k]=.6+.2*(fb2(x/5+11,y/5)-.5)+.1*(fb2(x*1.2,y*1.2)-.5)+.06*(vn2(x*9,y*9)-.5);hf[k]=.0016*(fb2(x*3,y*3)-.5);}
-  const L=[];for(let i=0;i<3400;i++)L.push([(r()-.5)*SIZE,(r()-.5)*SIZE,Math.min(.9,.045/Math.sqrt(r()+1e-4)),.55+.45*r(),r()<.05?1:0]);L.sort((a,b)=>b[2]-a[2]);
+  const L=[];for(let i=0;i<1000;i++)L.push([(r()-.5)*SIZE,(r()-.5)*SIZE,Math.min(.9,.04/Math.sqrt(r()+1e-4)),.28+.3*r(),r()<.05?1:0]);L.sort((a,b)=>b[2]-a[2]);
   for(const c of L)stamp(hf,Nt,x0,ps,c,al);
-  const nrm=new Uint8ClampedArray(Nt*Nt*4),alb=new Uint8ClampedArray(Nt*Nt*4),S=1.2;
+  const nrm=new Uint8ClampedArray(Nt*Nt*4),alb=new Uint8ClampedArray(Nt*Nt*4),S=.65;
   for(let j=0;j<Nt;j++){const jd=Math.min(Nt-1,j+1),ju=Math.max(0,j-1);for(let i=0;i<Nt;i++){const il=Math.max(0,i-1),ir=Math.min(Nt-1,i+1),
     gx=(hf[j*Nt+ir]-hf[j*Nt+il])/((ir-il)*ps),gy=(hf[jd*Nt+i]-hf[ju*Nt+i])/((jd-ju)*ps),nx=-gx*S,ny=-gy*S,inv=1/Math.hypot(nx,ny,1),o=4*((Nt-1-j)*Nt+i),v=Math.max(0,Math.min(1,al[j*Nt+i]))*255;
     nrm[o]=(nx*inv*.5+.5)*255;nrm[o+1]=(ny*inv*.5+.5)*255;nrm[o+2]=(inv*.5+.5)*255;nrm[o+3]=255;alb[o]=v;alb[o+1]=v*.985;alb[o+2]=v*.96;alb[o+3]=255;}}
@@ -62,13 +62,16 @@ function _cnv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h
 function _speckle(g,W,Hh,n,r,alpha){for(let i=0;i<n;i++){const v=r()<.5?0:255;g.fillStyle='rgba('+v+','+v+','+v+','+(alpha*(.4+r()))+')';
   g.fillRect(r()*W,r()*Hh,1+r()*2,1+r()*2);}}
 function _craters(g,W,Hh,n,r,rMax,normal,alpha){alpha=alpha||1;g.save();g.globalAlpha=alpha;for(let i=0;i<n;i++){const x=r()*W,y=r()*Hh,rad=1.5+Math.pow(r(),2.2)*rMax;
-  if(normal){g.strokeStyle='rgba(96,164,255,.55)';g.lineWidth=Math.max(1,rad*.22);
+  // bordas suaves (gradiente, sem anel duro): cratera vira ondulação do regolito, não buraco desenhado
+  if(normal){g.strokeStyle='rgba(104,152,255,.26)';g.lineWidth=Math.max(1,rad*.30);
     g.beginPath();g.arc(x,y,rad,Math.PI*.7,Math.PI*1.7);g.stroke();
-    g.strokeStyle='rgba(172,92,255,.55)';g.beginPath();g.arc(x,y,rad,-Math.PI*.3,Math.PI*.7);g.stroke();}
-  else{g.fillStyle='rgba(40,38,36,.16)';g.beginPath();g.arc(x,y,rad,0,6.283);g.fill();
-    g.strokeStyle='rgba(0,0,0,.30)';g.lineWidth=Math.max(1,rad*.20);
+    g.strokeStyle='rgba(158,104,255,.26)';g.beginPath();g.arc(x,y,rad,-Math.PI*.3,Math.PI*.7);g.stroke();}
+  else{const rg=g.createRadialGradient(x,y,rad*.1,x,y,rad*1.25);
+    rg.addColorStop(0,'rgba(46,44,42,.10)');rg.addColorStop(.72,'rgba(52,50,48,.05)');rg.addColorStop(1,'rgba(52,50,48,0)');
+    g.fillStyle=rg;g.beginPath();g.arc(x,y,rad*1.25,0,6.283);g.fill();
+    g.strokeStyle='rgba(0,0,0,.13)';g.lineWidth=Math.max(1,rad*.13);
     g.beginPath();g.arc(x,y,rad,Math.PI*.65,Math.PI*1.65);g.stroke();
-    g.strokeStyle='rgba(255,255,255,.34)';g.beginPath();g.arc(x,y,rad,-Math.PI*.35,Math.PI*.65);g.stroke();}}g.restore();}
+    g.strokeStyle='rgba(255,255,255,.15)';g.beginPath();g.arc(x,y,rad,-Math.PI*.35,Math.PI*.65);g.stroke();}}g.restore();}
 function instantMoonTex(){ // textura procedural síncrona: o globo nunca aparece liso enquanto a NASA 4K baixa
   const W=1024,Hh=512,c=_cnv(W,Hh),g=c.getContext('2d'),r=mkRng(41);
   const gr=g.createLinearGradient(0,0,0,Hh);gr.addColorStop(0,'#a9a59d');gr.addColorStop(.5,'#bdb9b1');gr.addColorStop(1,'#98948d');
@@ -77,21 +80,28 @@ function instantMoonTex(){ // textura procedural síncrona: o globo nunca aparec
   for(const[x,y,rad]of maria){const rg=g.createRadialGradient(x,y,rad*.15,x,y,rad);
     rg.addColorStop(0,'rgba(74,70,66,.88)');rg.addColorStop(.75,'rgba(84,80,76,.72)');rg.addColorStop(1,'rgba(84,80,76,0)');
     g.fillStyle=rg;g.beginPath();g.arc(x,y,rad,0,6.283);g.fill();}
-  _speckle(g,W,Hh,9000,r,.16);_craters(g,W,Hh,650,r,13,false);
+  _speckle(g,W,Hh,5500,r,.07);_craters(g,W,Hh,340,r,11,false);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;}
 function instantPatchTex(){ // terreno texturizado desde o primeiro quadro (a versão NASA em alta resolução entra depois)
   const S=1024,ca=_cnv(S),cn=_cnv(S),ga=ca.getContext('2d'),gn=cn.getContext('2d'),r=mkRng(97);
   ga.fillStyle='#9a9a9e';ga.fillRect(0,0,S,S);gn.fillStyle='rgb(128,128,255)';gn.fillRect(0,0,S,S);
-  _speckle(ga,S,S,16000,r,.18);_craters(ga,S,S,520,r,26,false);
-  const r2=mkRng(97);_craters(gn,S,S,520,r2,26,true);
+  _speckle(ga,S,S,8000,r,.07);_craters(ga,S,S,150,r,18,false);
+  const r2=mkRng(97);_craters(gn,S,S,150,r2,18,true);
   const ta=new THREE.CanvasTexture(ca),tn=new THREE.CanvasTexture(cn);ta.encoding=THREE.sRGBEncoding;return[ta,tn];}
 function nasaPatchTex(colorImg,normalImg,size){ // recorte das terras altas do sul (NASA) + detalhe fino desenhado em alta resolução
   const mk=(img,normal)=>{const c=_cnv(size),g=c.getContext('2d');
     g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     if(img){const sx=img.width*.562,sy=img.height*.562,s=Math.min(img.width*.1875,img.height*.375);
-      g.drawImage(img,sx,sy,s,s,0,0,size,size);}
+      g.drawImage(img,sx,sy,s,s,0,0,size,size);
+      // segunda passada suavizada por cima (reduz e amplia de volta): funde o grão/bloco do JPEG
+      // e deixa o solo fluido, sem apagar o relevo — e sem blur de canvas, que trava em aparelho fraco
+      const sm=_cnv(512),sg=sm.getContext('2d');sg.imageSmoothingEnabled=true;sg.imageSmoothingQuality='high';
+      sg.drawImage(img,sx,sy,s,s,0,0,512,512);
+      g.globalAlpha=.38;g.drawImage(sm,0,0,size,size);g.globalAlpha=1;
+      if(!normal){g.fillStyle='rgba(24,26,34,.13)';g.fillRect(0,0,size,size);} // aprofunda o tom: regolito menos lavado/branco
+    }
     else{g.fillStyle=normal?'rgb(128,128,255)':'#9a9a9e';g.fillRect(0,0,size,size);}
-    if(!normal)_speckle(g,size,size,size*13,mkRng(555),.13);
-    _craters(g,size,size,Math.round(size*.22),mkRng(1234),size*.010,normal,normal?.5:.38); // mesma semente: cratera do albedo casa com a do normal
+    if(!normal)_speckle(g,size,size,size*5,mkRng(555),.05);
+    _craters(g,size,size,Math.round(size*.05),mkRng(1234),size*.0065,normal,normal?.26:.20); // poucas e suaves; mesma semente: albedo casa com o normal
     const t=new THREE.CanvasTexture(c);if(!normal)t.encoding=THREE.sRGBEncoding;return t;};
   return[mk(colorImg,false),mk(normalImg,true)];}

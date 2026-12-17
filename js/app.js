@@ -12,23 +12,25 @@ let sel=0,tH=0,playing=false,dirty=true,local=false,globe=true;
 
 // ---- Cena 3D ----
 const cv=$('c');let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(err){const e=$('glerr');if(e)e.hidden=false;throw err;}
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0; // cor mais rica, sem estourar o regolito
-const MAXAN=Math.min(16,renderer.capabilities.getMaxAnisotropy());
 const MOBILE=matchMedia('(pointer:coarse)').matches||innerWidth<700;
+// desktop com tela 1x ganha supersampling 1,5x: borda do globo e textura de longe sem serrilhado
+const PR=()=>Math.min(Math.max(devicePixelRatio,MOBILE?1:1.5),2);
+renderer.setPixelRatio(PR());
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.96; // cor rica, regolito sem estourar para branco
+const MAXAN=Math.min(16,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x02030a);scene.fog=new THREE.FogExp2(0x04060c,.0026);const cam=new THREE.PerspectiveCamera(40,1,.05,2000);
 // Malha VISUAL densa (o núcleo científico continua no DEM 128x128): amostra o DEM + micro-relevo
 // e craterinhas só de desenho, para o polo não ficar facetado/pixelado no zoom.
 const VN=MOBILE?256:384,VDX=SIZE/(VN-1),vh=new Float32Array(VN*VN);
 for(let j=0;j<VN;j++)for(let i=0;i<VN;i++){const x=-SIZE/2+i*VDX,y=-SIZE/2+j*VDX;
-  vh[j*VN+i]=heightAt(x,y)+.045*(fb2(x*2.1+7,y*2.1,3)-.5)+.014*(fb2(x*8.5,y*8.5+3,3)-.5);}
-{const r=mkRng(99);for(let i=0;i<750;i++)stamp(vh,VN,-SIZE/2,VDX,[(r()-.5)*SIZE,(r()-.5)*SIZE,.04+Math.pow(r(),2)*.55,.22+.4*r(),0]);}
+  vh[j*VN+i]=heightAt(x,y)+.026*(fb2(x*2.1+7,y*2.1,3)-.5)+.007*(fb2(x*8.5,y*8.5+3,3)-.5);}
+{const r=mkRng(99);for(let i=0;i<170;i++)stamp(vh,VN,-SIZE/2,VDX,[(r()-.5)*SIZE,(r()-.5)*SIZE,.03+Math.pow(r(),2.6)*.38,.07+.13*r(),0]);} // poucas e rasas: solo ondulado, não queijo suíço
 const pos=new Float32Array(VN*VN*3),col=new Float32Array(VN*VN*3).fill(1),uv=new Float32Array(VN*VN*2),idx=[];
 for(let j=0;j<VN;j++)for(let i=0;i<VN;i++){const k=j*VN+i,x=-SIZE/2+i*VDX,y=-SIZE/2+j*VDX;pos[3*k]=x;pos[3*k+1]=vh[k];pos[3*k+2]=-y;uv[2*k]=i/(VN-1);uv[2*k+1]=j/(VN-1);
   if(i<VN-1&&j<VN-1&&Math.hypot(-SIZE/2+(i+.5)*VDX,-SIZE/2+(j+.5)*VDX)<18.5){idx.push(k,k+1,k+VN,k+1,k+VN+1,k+VN);}} // sentido anti-horário visto de cima (faces para cima)
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
 const[ipA,ipN]=instantPatchTex();ipA.anisotropy=MAXAN;ipN.anisotropy=MAXAN;
-const terr=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:ipA,normalMap:ipN,normalScale:new THREE.Vector2(.95,.95),color:0xffffff,roughness:1,metalness:0}));scene.add(terr);
+const terr=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,map:ipA,normalMap:ipN,normalScale:new THREE.Vector2(.5,.5),color:0xf2f0ec,roughness:1,metalness:0}));scene.add(terr);
 
 // Lua do molde 3D enviado pelo Luis (moon_3_s9zv.stl): raio amostrado em icosfera de subdivisão 7
 // (163.842 vértices / 327.680 triângulos, js/moon-data.js). Albedo derivado da elevação e da curvatura
@@ -70,7 +72,7 @@ function moonGeo(){
 // tenta a fonte NASA; se tudo falhar, volta ao molde STL com cor por vértice.
 const imTex=instantMoonTex();imTex.anisotropy=MAXAN;
 // map+emissiveMap desde o primeiro quadro: textura sempre, inclusive no lado escuro (earthshine)
-const moonMat=new THREE.MeshStandardMaterial({map:imTex,emissiveMap:imTex,emissive:0x2e2e2e,color:0xffffff,roughness:1,metalness:0,fog:false});
+const moonMat=new THREE.MeshStandardMaterial({map:imTex,emissiveMap:imTex,emissive:0x161616,color:0xf4f1ec,roughness:1,metalness:0,fog:false});
 const moon=new THREE.Mesh(new THREE.SphereGeometry(30,384,192),moonMat);
 moon.rotation.y=-.97; // lado visível (mares) voltado para a câmera inicial
 scene.add(moon);
@@ -88,8 +90,8 @@ scene.add(moon);
   ]).then(([color,normal,height])=>{
     if(color){const t=asTex(color,true);moonMat.map=t;moonMat.emissiveMap=t;}
     else{moon.geometry.dispose();moon.geometry=moonGeo();moonMat.map=null;moonMat.emissiveMap=null;moonMat.vertexColors=true;}
-    if(normal){moonMat.normalMap=asTex(normal,false);moonMat.normalScale=new THREE.Vector2(1.15,1.15);}
-    if(height){const t=asTex(height,false);moonMat.displacementMap=t;moonMat.displacementScale=.85;moonMat.displacementBias=-.25;moonMat.bumpMap=t;moonMat.bumpScale=.6;}
+    if(normal){moonMat.normalMap=asTex(normal,false);moonMat.normalScale=new THREE.Vector2(.8,.8);}
+    if(height){const t=asTex(height,false);moonMat.displacementMap=t;moonMat.displacementScale=.5;moonMat.displacementBias=-.15;moonMat.bumpMap=t;moonMat.bumpScale=.3;}
     moonMat.needsUpdate=true;
     // Terreno do polo: mesma imagem NASA vira textura em alta resolução (4096 desktop / 2048 celular)
     const size=Math.min(MOBILE?2048:4096,renderer.capabilities.maxTextureSize);
@@ -99,7 +101,7 @@ scene.add(moon);
       terr.material.map=a;terr.material.normalMap=n;terr.material.needsUpdate=true;}
   });
 })();
-const dl=new THREE.DirectionalLight(0xfff4e0,2.15),amb=new THREE.AmbientLight(0xa9adb4,.18),hemi=new THREE.HemisphereLight(0x9ccaff,0x1a1408,.07);dl.position.set(85,-18,55);scene.add(dl,amb,hemi); // Sol duro, terminador marcado, earthshine bem fraca
+const dl=new THREE.DirectionalLight(0xfff4e0,1.85),amb=new THREE.AmbientLight(0xa9adb4,.11),hemi=new THREE.HemisphereLight(0x9ccaff,0x1a1408,.05);dl.position.set(85,-18,55);scene.add(dl,amb,hemi); // Sol duro, terminador marcado, earthshine bem fraca, mares com contraste
 const galaxy=makeGalaxy();scene.add(galaxy.group,galaxy.band); // galáxia espiral 3D de partículas, girando (js/galaxy.js)
 const dotT=(()=>{const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(k);})();
 function starLayer(n,seed){const a=new Float32Array(n*3);let sd=seed;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -139,8 +141,8 @@ function updateTerrain(az,el){ // o Sol vira luz direcional; a sombra por vérti
     const q=Math.max(0,Math.min(1,(Math.hypot(x,y)-11)/7.5)),fade=1-.88*q*q*(3-2*q),v=lit*fade;
     col[3*k]=v;col[3*k+1]=v;col[3*k+2]=v*1.04;} // borda escurece e some no fundo, sem corte serrilhado aparente
   geo.attributes.color.needsUpdate=true;}
-function setLights(){if(globe){dl.position.set(85,-18,55);dl.intensity=2.15;amb.intensity=.18;hemi.intensity=.07;}
-  else{dl.intensity=2.7;amb.intensity=.8;hemi.intensity=.25;}} // polo legível: textura visível mesmo com Sol rasante
+function setLights(){if(globe){dl.position.set(85,-18,55);dl.intensity=1.85;amb.intensity=.11;hemi.intensity=.05;}
+  else{dl.intensity=2.35;amb.intensity=.62;hemi.intensity=.2;}} // polo legível sem lavar: textura visível mesmo com Sol rasante
 
 // ---- Câmera orbital ----
 let lastInt=0;
@@ -207,7 +209,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now; // dt limit
   const smk=1-Math.exp(-dt*7);for(const k of['th','ph','r','tx','ty','tz'])cs[k]+=(cs['g'+k]-cs[k])*smk; // suavização igual em 60/120 Hz
   cam.position.set(cs.tx+cs.r*Math.sin(cs.ph)*Math.sin(cs.th),cs.ty+cs.r*Math.cos(cs.ph),cs.tz+cs.r*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.tx,cs.ty,cs.tz);
   renderer.render(scene,cam);requestAnimationFrame(frame);}
-function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setClearColor(0x02030a);}
+function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(PR());renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setClearColor(0x02030a);}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,60));
 if(window.visualViewport)visualViewport.addEventListener('resize',resize); // barra do navegador no celular
 resize();setMode('globe');requestAnimationFrame(frame);
