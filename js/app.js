@@ -22,33 +22,50 @@ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=-SIZE/2+i*DX,y=-SIZE/2+
 const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setAttribute('color',new THREE.BufferAttribute(col,3));geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();
 const terr=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({vertexColors:true,color:0x9a9a9e,roughness:1,metalness:0}));scene.add(terr);
 
-const moon=new THREE.Mesh(new THREE.SphereGeometry(30,160,80),new THREE.MeshStandardMaterial({color:0x8a8a8e,roughness:1,metalness:0,fog:false}));scene.add(moon);
-setTimeout(()=>{const [a,n]=moonTex(),m=moon.material;m.map=a;m.normalMap=n;m.normalScale=new THREE.Vector2(1.35,1.35);m.color.set(0xffffff);m.needsUpdate=true;},80); // gerada após o 1º quadro, para a tela abrir na hora
+// Lua do molde 3D enviado pelo Luis (moon_3_s9zv.stl): raio amostrado em icosfera de subdivisão 7
+// (163.842 vértices / 327.680 triângulos, js/moon-data.js). Albedo derivado da elevação e da curvatura
+// do próprio molde (mares baixos mais escuros, bordas de cratera mais claras) — sem imagem pronta.
+function moonGeo(){
+  if(!window.MOON_R)return new THREE.SphereGeometry(30,160,80);
+  const bin=atob(window.MOON_R),q=new Uint16Array(bin.length/2);
+  for(let i=0;i<q.length;i++)q[i]=bin.charCodeAt(2*i)|(bin.charCodeAt(2*i+1)<<8);
+  const t=(1+Math.sqrt(5))/2;
+  let verts=[[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]]
+    .map(v=>{const l=Math.hypot(...v);return v.map(x=>x/l);});
+  let faces=[[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
+             [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  for(let s=0;s<7;s++){const cache=new Map(),nf=[];
+    const mid=(a,b)=>{const k=a<b?a*1000000+b:b*1000000+a;let m=cache.get(k);
+      if(m===undefined){const u=verts[a],v=verts[b],w=[u[0]+v[0],u[1]+v[1],u[2]+v[2]],l=Math.hypot(...w);
+        verts.push(w.map(x=>x/l));m=verts.length-1;cache.set(k,m);}return m;};
+    for(const[A,B,C]of faces){const ab=mid(A,B),bc=mid(B,C),ca=mid(C,A);
+      nf.push([A,ab,ca],[B,bc,ab],[C,ca,bc],[ab,bc,ca]);}
+    faces=nf;}
+  const n=verts.length,rel=new Float32Array(n);
+  for(let i=0;i<n;i++)rel[i]=.88+q[i]/65535*.24;
+  const pos=new Float32Array(n*3),col=new Float32Array(n*3),idx=new Uint32Array(faces.length*3);
+  const nbSum=new Float32Array(n),nbCnt=new Float32Array(n);
+  faces.forEach((f,k)=>{idx.set(f,k*3);
+    for(let e=0;e<3;e++){nbSum[f[e]]+=rel[f[(e+1)%3]]+rel[f[(e+2)%3]];nbCnt[f[e]]+=2;}});
+  for(let i=0;i<n;i++){const v=verts[i],r=30*(1+(rel[i]-1)*1.45); // relevo realçado 1,45x para leitura
+    pos.set([v[0]*r,v[1]*r,v[2]*r],i*3);
+    const curv=rel[i]-nbSum[i]/nbCnt[i]; // >0 borda/pico, <0 fundo de cratera
+    let a=.135+Math.max(-.09,Math.min(.09,(rel[i]-1)*2.0))+Math.max(-.07,Math.min(.10,curv*18));
+    a=Math.max(.035,Math.min(.42,a));
+    col.set([a,a*.99,a*.965],i*3);}
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();return g;}
+const moon=new THREE.Mesh(moonGeo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.97,metalness:0,fog:false}));scene.add(moon);
 setTimeout(()=>{const [a,n]=patchTex(),m=terr.material;m.map=a;m.normalMap=n;m.normalScale=new THREE.Vector2(1.2,1.2);m.color.set(0xffffff);m.needsUpdate=true;},600);
 const dl=new THREE.DirectionalLight(0xfff6e8,2.6),amb=new THREE.AmbientLight(0x8d97ab,.55);dl.position.set(70,-30,60);scene.add(dl,amb,new THREE.HemisphereLight(0x9ccaff,0x1a1408,.18)); // earthshine sutil no lado escuro
-function skyTex(){const W=1024,Hh=512,k=document.createElement('canvas'),t=document.createElement('canvas');k.width=4096;k.height=2048;t.width=W;t.height=Hh;const g=k.getContext('2d'),tg=t.getContext('2d');
-  let sd=5;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,P=new Float32Array(4096);for(let i=0;i<4096;i++)P[i]=rn();const sm=q=>q*q*(3-2*q);
-  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),u=sm(x-xi),v=sm(y-yi),a=P[((yi&63)<<6)|(xi&63)],b=P[((yi&63)<<6)|((xi+1)&63)],c=P[(((yi+1)&63)<<6)|(xi&63)],d=P[(((yi+1)&63)<<6)|((xi+1)&63)];return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;};
-  const fb=(x,y)=>{let f=0,a=.5;for(let o=0;o<4;o++){f+=a*vn(x,y);x*=2;y*=2;a*=.5;}return f/.9375;};
-  const im=tg.createImageData(W,Hh),D=im.data;
-  for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){const by=256+Math.sin(x/W*6.283+.6)*95,d=(y-by)/72,core=Math.exp(-d*d),f=fb(x/W*8,y/Hh*4),col=vn(x/W*4+9,y/Hh*2+3),dust=Math.max(0,fb(x/W*16+5,y/Hh*8)-.5)*3;
-    const I=core*(.25+1.1*f)*(1-.7*Math.min(1,dust*core*2)),o=4*(y*W+x);
-    D[o]=Math.min(255,3+I*(70+185*col));D[o+1]=Math.min(255,5+I*(85+100*col));D[o+2]=Math.min(255,12+I*(175-55*col));D[o+3]=255;}
-  tg.putImageData(im,0,0);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.fillStyle='#02030a';g.fillRect(0,0,4096,2048);g.drawImage(t,0,0,4096,2048);
-  g.globalCompositeOperation='lighter';
-  for(const [c,n,al] of [['190,90,170',9,.1],['70,150,220',9,.1],['255,170,90',5,.07]])for(let i=0;i<n;i++){const x=rn()*4096,y=240+rn()*1500,r=160+rn()*320,gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'rgba('+c+','+al+')');gr.addColorStop(.5,'rgba('+c+','+al*.4+')');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.fillRect(x-r,y-r,2*r,2*r);}
-  const SC=['255,255,255','175,205,255','255,220,160','255,190,170'];
-  const star=(x,y,r,a,c)=>{const sx=1/Math.max(.25,Math.cos((y/2048-.5)*Math.PI));g.save();g.translate(x,y);g.scale(sx,1);const gr=g.createRadialGradient(0,0,0,0,0,r);gr.addColorStop(0,'rgba(255,255,255,'+a+')');gr.addColorStop(.25,'rgba('+c+','+a*.6+')');gr.addColorStop(1,'rgba('+c+',0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,r,0,6.2832);g.fill();g.restore();};
-  for(let i=0;i<9000;i++){const b=rn()**5;star(rn()*4096,rn()*2048,.9+b*3,.3+.7*b,SC[i%4]);}
-  for(let i=0;i<9000;i++){const x=rn()*4096,by=1024+Math.sin(x/4096*6.283+.6)*190,y=by+(rn()+rn()+rn()-1.5)*230,b=rn()**5;star(x,y,.8+b*2.6,.25+.7*b,SC[i%4]);}
-  for(let i=0;i<70;i++){const b=.5+rn()*.5;star(rn()*4096,150+rn()*1750,6+rn()*7,b*.55,SC[i%4]);}
-  g.globalCompositeOperation='source-over';const tx=new THREE.CanvasTexture(k);tx.anisotropy=MAXAN;tx.encoding=THREE.sRGBEncoding;return tx;}
-const sky=new THREE.Mesh(new THREE.SphereGeometry(900,64,32),new THREE.MeshBasicMaterial({map:skyTex(),side:THREE.BackSide,fog:false,depthWrite:false}));scene.add(sky);
+const galaxy=makeGalaxy();scene.add(galaxy.group,galaxy.band); // galáxia espiral 3D de partículas, girando (js/galaxy.js)
 const dotT=(()=>{const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(k);})();
 function starLayer(n,seed){const a=new Float32Array(n*3);let sd=seed;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let i=0;i<n;i++){const u=rn()*2-1,t=rn()*6.283,r=Math.sqrt(1-u*u);a[3*i]=800*r*Math.cos(t);a[3*i+1]=800*u;a[3*i+2]=800*r*Math.sin(t);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe9ff,size:4,map:dotT,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false}));scene.add(pts);return pts;}
-const tw=[starLayer(450,3),starLayer(450,9)];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe9ff,size:2.6,map:dotT,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false}));scene.add(pts);return pts;}
+const tw=[starLayer(1700,3),starLayer(1700,9)];
 // Cometas: cabeça + cauda de sprites aditivos; puramente cenográficos
 const ctex=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(190,220,255,.5)');r.addColorStop(1,'rgba(150,190,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(k);})();
 const TL=28,mkS=()=>{const m=new THREE.Sprite(new THREE.SpriteMaterial({map:ctex,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,transparent:true}));m.visible=false;scene.add(m);return m;};
@@ -130,7 +147,7 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now; // dt limit
   if(playing){tH=(tH+(+$('sp').value)*dt)%Math.ceil(SYN*24);$('rg').value=Math.floor(tH);dirty=true;}
   if(dirty){su0=ui();updateTerrain(su0.az,su0.el);dirty=false;}
   if(globe&&!RM)moon.rotation.y+=dt*.05;
-  if(!RM){sky.rotation.y+=dt*.004;tw.forEach(q=>q.rotation.y+=dt*.004);tw[0].material.opacity=.55+.45*Math.sin(now/650);tw[1].material.opacity=.55+.45*Math.sin(now/650+2.4);stepComets(dt);}
+  galaxy.update(RM?0:now/1000,renderer.getPixelRatio());if(!RM){tw.forEach(q=>q.rotation.y+=dt*.004);tw[0].material.opacity=.55+.45*Math.sin(now/650);tw[1].material.opacity=.55+.45*Math.sin(now/650+2.4);stepComets(dt);}
   if(globe){const pv=new THREE.Vector3(0,-30.8,0),facing=pv.clone().normalize().dot(cam.position.clone().normalize())>-.12,v=pv.project(cam),q=$('pin').style;
     q.opacity=facing&&v.z<1?'1':'0';q.left=((v.x+1)/2*innerWidth)+'px';q.top=((1-v.y)/2*innerHeight)+'px';} // some quando o polo está atrás da Lua
   if(!RM&&!drag&&!local&&!globe&&now-lastInt>3000)cs.gth+=dt*.05;
