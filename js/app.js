@@ -102,7 +102,7 @@ function glow(rgb,sz){const k=document.createElement('canvas');k.width=k.height=
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(k),blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sp.scale.set(sz,sz,1);scene.add(sp);return sp;}
 const sunO=glow('255,200,87',9),earO=glow('156,202,255',6);
 const markers=SITES.map(s=>{const g=glow('255,255,255',2.2);g.position.set(s.x,s.z+.3,-s.y);return g;});
-const pole=glow('255,200,87',4);pole.position.set(0,-30.8,0);
+const pole=glow('227,197,143',3.4);pole.position.set(0,-30.8,0);
 const halo=glow('120,170,255',82);halo.material.opacity=.32; // halo de earthshine atrás do globo (o centro fica oculto pela Lua)
 let _shKey='';
 function updateTerrain(az,el){ // o Sol vira luz direcional; a sombra por vértice vem do ray marching do horizonte
@@ -160,7 +160,7 @@ function ui(){const s=SITES[sel],t=tH/24,su=sunSim(t),ea=earthSim(t),hs=interp(s
   $('tlab').textContent='T+ '+f1(t)+' d (instante simulado, não é data real)';drawStrip();drawHz(su,ea);
   const dir=(o,d)=>{const a=o.az*Math.PI/180,e=o.el*Math.PI/180;return [s.x+d*Math.cos(e)*Math.sin(a),s.z+d*Math.sin(e)+.5,-(s.y+d*Math.cos(e)*Math.cos(a))];};
   sunO.position.set(...dir(su,26));earO.position.set(...dir(ea,26));
-  markers.forEach((g,i)=>{g.material.color.set(i===sel?0xffd36b:0x9ccaff);g.scale.set(i===sel?3.4:2.2,i===sel?3.4:2.2,1);});
+  markers.forEach((g,i)=>{g.material.color.set(i===sel?0xe3c58f:0xa8c8ec);g.scale.set(i===sel?3.4:2.2,i===sel?3.4:2.2,1);});
   return su;}
 let last=performance.now(),su0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now; // dt limitado: voltar de outra aba não faz a cena pular
@@ -169,7 +169,12 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now; // dt limit
   if(globe&&!RM)moon.rotation.y+=dt*.025;
   galaxy.update(RM?0:now/1000,renderer.getPixelRatio());if(!RM){tw.forEach(q=>q.rotation.y+=dt*.004);tw[0].material.opacity=.55+.45*Math.sin(now/650);tw[1].material.opacity=.55+.45*Math.sin(now/650+2.4);stepComets(dt);}
   if(globe){const pv=new THREE.Vector3(0,-30.8,0),facing=pv.clone().normalize().dot(cam.position.clone().normalize())>-.12,v=pv.project(cam),q=$('pin').style;
-    q.opacity=facing&&v.z<1?'1':'0';q.left=((v.x+1)/2*innerWidth)+'px';q.top=((1-v.y)/2*innerHeight)+'px';} // some quando o polo está atrás da Lua
+    const px=Math.max(76,Math.min(innerWidth-76,(v.x+1)/2*innerWidth)),py=(1-v.y)/2*innerHeight;
+    // marcador nunca fica por cima do cartão de escolha nem do painel de sítios: se cruzaria, some
+    const hits=id=>{const el=$(id);if(!el||el.offsetParent===null&&getComputedStyle(el).position!=='fixed')return false;
+      const r=el.getBoundingClientRect();return r.width>0&&px+70>r.left&&px-70<r.right&&py-52<r.bottom&&py+8>r.top;};
+    q.opacity=facing&&v.z<1&&py>70&&!hits('gcard')&&!hits('left')?'1':'0';
+    q.left=px+'px';q.top=py+'px';} // some quando o polo está atrás da Lua ou atrás de um painel
   if(!RM&&!drag&&!local&&!globe&&now-lastInt>3000)cs.gth+=dt*.05;
   const smk=1-Math.exp(-dt*7);for(const k of['th','ph','r','tx','ty','tz'])cs[k]+=(cs['g'+k]-cs[k])*smk; // suavização igual em 60/120 Hz
   cam.position.set(cs.tx+cs.r*Math.sin(cs.ph)*Math.sin(cs.th),cs.ty+cs.r*Math.cos(cs.ph),cs.tz+cs.r*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.tx,cs.ty,cs.tz);

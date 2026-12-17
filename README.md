@@ -31,6 +31,7 @@ _A cena principal do aplicativo: a Lua realista com textura NASA LROC/LOLA, a ga
 | Métricas por local | Percentual de tempo visível, maior janela contínua e número de transições |
 | Cena 3D | Terreno texturizado por código, globo lunar realista (NASA LROC 4K + LOLA), galáxia espiral de partículas animada, câmera e linha do tempo interativas |
 | Acabamento 3D/fundo | Galáxia espiral 3D de partículas (76 mil pontos: braços, bojo, faixas de poeira e rotação diferencial no shader), faixa da Via Láctea em partículas, Lua realista: mosaico LROC WAC 4096×2048, normal map gerado da elevação LOLA, displacement + bump do mesmo LOLA, Sol duro com terminador marcado e earthshine fraca (molde STL anterior virou só fallback sem textura), cor sRGB + tone mapping ACES, halo de earthshine e cometas cenográficos — nenhum fundo é imagem pronta |
+| Interface limpa | Painéis de vidro escuro com bordas suaves, escolhas (sítios e câmera) em grade espaçada sem sobreposição — o marcador do polo some em vez de ficar por cima do cartão —, ação principal em branco neutro e amarelo suave só como dado do Sol; seleção em azul claro, layout conferido em desktop e celular |
 | Toque e acessibilidade | Pinça para zoom no celular, `prefers-reduced-motion` respeitado (sem rotação/cometas automáticos), aviso claro se o Three.js/WebGL não carregar |
 | Testes do núcleo | O núcleo científico roda sem DOM e tem testes próprios (`tests/core.test.js`) |
 

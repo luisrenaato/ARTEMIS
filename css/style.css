@@ -102,3 +102,87 @@ body{background:radial-gradient(120% 90% at 50% 42%,#0a1226 0%,#04060c 55%,#0102
 ::selection{background:rgba(229,168,42,.35)}
 *{scrollbar-width:thin;scrollbar-color:var(--b3) transparent}
 @media (prefers-reduced-motion:reduce){button{transition:none}.pin{transition:none}}
+
+/* ===== v4: UI limpa e moderna — escolhas sem sobreposição, amarelo discreto =====
+   O amarelo vira só o dado do Sol (suave); seleção e ações usam neutro/azul claro. */
+:root{--y1:#e3c58f;--y2:#b9975b;--y3:#57492c;--b1:#a8c8ec;--b2:#6f9fd8;--b3:#1c2738;--b4:#0d121c;
+--panel:rgba(13,17,26,.78);--card:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);
+--tx:#eef2f8;--mut:#9aa7ba;--off:#4b5a6e}
+.p{background:var(--panel);border:1px solid var(--line);border-radius:18px;
+  backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);
+  box-shadow:0 18px 50px rgba(0,0,0,.45)}
+h1{color:var(--tx);text-shadow:none;font-weight:650}
+h2{color:#8fa3bd}
+.badge{border-color:var(--line);color:var(--mut);background:rgba(13,17,26,.6)}
+button,select{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px}
+button:hover{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.08)}
+button[aria-pressed=true]{background:rgba(168,200,236,.13);border-color:rgba(168,200,236,.45);color:#dbeafe}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--b1);outline-offset:2px}
+::selection{background:rgba(168,200,236,.3)}
+/* escolhas: grade com respiro, nada encostado nem por cima */
+#left{width:252px;top:84px;max-height:calc(100dvh - 112px);overflow:auto;overscroll-behavior:contain}
+body:not(.globe) #left{max-height:calc(100dvh - var(--bh,140px) - 148px)}
+#sites{display:grid;gap:8px}
+.site{margin:0;padding:12px;align-items:center;min-height:56px}
+.site div b{font-size:14px;line-height:1.25}
+.site div span{line-height:1.35;margin-top:2px}
+.site .bd{background:rgba(255,255,255,.05);border-color:var(--line);color:var(--mut);border-radius:9px}
+.site[aria-pressed=true]{background:rgba(168,200,236,.1);border-color:rgba(168,200,236,.5);color:var(--tx)}
+.site[aria-pressed=true] .bd{background:#dbeafe;color:#10151f;border-color:transparent}
+.dot{box-shadow:none}.dot.s2{background:var(--y1);box-shadow:0 0 6px rgba(227,197,143,.55)}
+.seg{background:rgba(0,0,0,.28);border-color:var(--line);border-radius:13px}
+.seg button{border-radius:9px}
+.seg button[aria-pressed=true]{background:rgba(255,255,255,.11);color:#fff;box-shadow:none}
+#vdesc{min-height:0;margin-top:8px}
+/* ação principal: branco neutro, sem bloco amarelo chamando atenção */
+#gcard button,#intro button,#pl{background:#eef2f8;color:#10151f;border-color:transparent;font-weight:650}
+#gcard button:hover,#intro button:hover,#pl:hover{background:#fff}
+#tl input{accent-color:var(--b1)}
+#tg button{background:rgba(13,17,26,.62);color:var(--mut)}
+#tg button[aria-pressed=true]{color:#dbeafe;border-color:rgba(168,200,236,.45);background:rgba(168,200,236,.12)}
+/* cartão inicial e marcador do polo: camadas separadas, marcador acima do ponto */
+#gcard{text-align:left;width:min(500px,calc(100% - 40px));padding:20px 22px}
+#gcard .k{color:var(--b1)}
+#gcard p{color:#d7dee9;line-height:1.55;margin:8px 0 16px}
+.pin{transform:translate(-50%,-160%);background:rgba(13,17,26,.82);border:1px solid var(--line);
+  color:var(--tx);font-weight:550;backdrop-filter:blur(10px);white-space:nowrap}
+.pin::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:12px;background:rgba(255,255,255,.4)}
+/* dados: números neutros, estado em chip suave (sem bloco amarelo/azul sólido) */
+#sname{color:var(--tx)}
+.card{box-shadow:none;border-radius:14px}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card .row b{white-space:nowrap}
+.st{font-weight:700}
+.sunc .st.on{background:rgba(227,197,143,.15);color:var(--y1);border-color:rgba(227,197,143,.4)}
+.eac .st.on{background:rgba(168,200,236,.14);color:var(--b1);border-color:rgba(168,200,236,.4)}
+.st.part{background:rgba(255,255,255,.06);color:#d7dee9;border-color:var(--line)}
+canvas.g{background:rgba(255,255,255,.03);border:1px solid var(--line)}
+.stat::before{background:rgba(227,197,143,.55)}.stat:nth-child(2)::before{background:rgba(168,200,236,.6)}
+.stat b{color:var(--tx)}.stat:nth-child(2) b{color:var(--b1)}
+#intro h3{color:var(--tx)}
+#glerr h3{color:var(--tx)}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14)}
+*{scrollbar-color:rgba(255,255,255,.16) transparent}
+@media (max-width:1180px){
+  .badge{display:none}
+  #right{width:322px}
+  body.globe #gcard{left:auto;right:20px;transform:none;width:min(460px,calc(100% - 312px))}
+}
+@media (max-width:900px){
+  #left{width:224px}
+  #right{left:20px;right:20px;width:auto;height:32%}
+  body.globe #gcard{width:min(440px,calc(100% - 284px))}
+}
+@media (max-width:700px){
+  #left,#right{padding:14px}
+  body.globe #left{top:calc(var(--th,64px) + 14px);bottom:auto;
+    max-height:min(46dvh,calc(100dvh - var(--th,64px) - 190px))}
+  body.globe #gcard{left:10px;right:10px;width:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));padding:16px 18px}
+  #gcard p{font-size:14.5px}
+  .site{min-height:52px;padding:10px 12px}
+  #bot{padding:12px 14px}
+}
+@media (max-width:700px){
+  #left{top:auto} /* v4 fixou top:84px no desktop; no celular o painel ancora embaixo, sem esticar */
+  body.globe #left{top:calc(var(--th,64px) + 14px)}
+}
