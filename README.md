@@ -6,17 +6,17 @@ Ferramenta 3D para explorar um terreno lunar e avaliar locais de pouso pela visi
 
 ![A Lua 3D do ARTEMIS girando](docs/artemis-lua-girando.gif)
 
-_A Lua do ARTEMIS girando: o globo vem do molde 3D do projeto (geometria de verdade, sem imagem pronta) e o terreno é gerado por código._
+_A Lua do ARTEMIS girando: o globo usa o mosaico real da Lua da NASA (LROC WAC 4K) com relevo do altímetro LOLA e o terreno é gerado por código._
 
 ## 📋 Sobre
 
 O ARTEMIS é um navegador de locais de pouso lunar. Ele gera um terreno da Lua por código (um modelo digital de elevação sintético, com crateras), renderiza a cena em 3D no navegador e calcula, para cada local candidato, o perfil de horizonte em 360 graus e quanto tempo o Sol e a Terra ficam visíveis acima dele — informação que decide se um ponto serve para pousar, gerar energia e se comunicar com a Terra.
 
-Este é o **Incremento 1** do projeto: o algoritmo de horizonte e a visibilidade geométrica são reais; o relevo do terreno, o Sol e a Terra são sintéticos e simulados; o globo lunar usa o molde 3D do projeto, com albedo derivado da elevação do próprio molde (não são dados LOLA nem efemérides SPICE, como o próprio projeto avisa). O próximo passo planejado é trocar o terreno sintético por um recorte real do LOLA e as posições simuladas por efemérides SPICE.
+Este é o **Incremento 1** do projeto: o algoritmo de horizonte e a visibilidade geométrica são reais; o relevo do terreno, o Sol e a Terra são sintéticos e simulados; o globo lunar usa dados reais da NASA — mosaico de cor LROC WAC 4K e elevação LOLA (normal map + displacement) do CGI Moon Kit (SVS 4720); o terreno de pouso e as efemérides continuam sintéticos/simulados, como o próprio projeto avisa. O próximo passo planejado é trocar o terreno sintético por um recorte real do LOLA e as posições simuladas por efemérides SPICE.
 
 ![Cena principal do ARTEMIS, com a Lua 3D e o painel dos sítios de demonstração](docs/artemis-cena.png)
 
-_A cena principal do aplicativo: a Lua 3D do molde do projeto, a galáxia espiral de partículas ao fundo e o painel com os sítios de demonstração (A, B e C)._
+_A cena principal do aplicativo: a Lua realista com textura NASA LROC/LOLA, a galáxia espiral de partículas ao fundo e o painel com os sítios de demonstração (A, B e C)._
 
 
 ---
@@ -29,8 +29,8 @@ _A cena principal do aplicativo: a Lua 3D do molde do projeto, a galáxia espira
 | Perfil de horizonte | Horizonte calculado por ray marching com curvatura lunar, em 360 azimutes por local |
 | Visibilidade do Sol e da Terra | Séries temporais de visibilidade ao longo de um mês sinódico, com estados visível, parcial e oculto |
 | Métricas por local | Percentual de tempo visível, maior janela contínua e número de transições |
-| Cena 3D | Terreno texturizado por código, globo lunar do molde 3D, galáxia espiral de partículas animada, câmera e linha do tempo interativas |
-| Acabamento 3D/fundo | Galáxia espiral 3D de partículas (76 mil pontos: braços, bojo, faixas de poeira e rotação diferencial no shader), faixa da Via Láctea em partículas, Lua do molde 3D com 327.680 triângulos, cor sRGB + tone mapping ACES, halo de earthshine e cometas cenográficos — nenhum fundo é imagem pronta |
+| Cena 3D | Terreno texturizado por código, globo lunar realista (NASA LROC 4K + LOLA), galáxia espiral de partículas animada, câmera e linha do tempo interativas |
+| Acabamento 3D/fundo | Galáxia espiral 3D de partículas (76 mil pontos: braços, bojo, faixas de poeira e rotação diferencial no shader), faixa da Via Láctea em partículas, Lua realista: mosaico LROC WAC 4096×2048, normal map gerado da elevação LOLA, displacement + bump do mesmo LOLA, Sol duro com terminador marcado e earthshine fraca (molde STL anterior virou só fallback sem textura), cor sRGB + tone mapping ACES, halo de earthshine e cometas cenográficos — nenhum fundo é imagem pronta |
 | Toque e acessibilidade | Pinça para zoom no celular, `prefers-reduced-motion` respeitado (sem rotação/cometas automáticos), aviso claro se o Three.js/WebGL não carregar |
 | Testes do núcleo | O núcleo científico roda sem DOM e tem testes próprios (`tests/core.test.js`) |
 
@@ -64,7 +64,10 @@ _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do
 | `js/core.js` | Núcleo científico, sem DOM: DEM sintético, horizonte por ray marching com curvatura, visibilidade do Sol e da Terra, janelas e métricas |
 | `js/procedural.js` | Textura do terreno gerada por código |
 | `js/galaxy.js` | Galáxia espiral 3D de partículas + faixa da Via Láctea (shader, rotação diferencial) |
-| `js/moon-data.js` | Raio da Lua amostrado do molde 3D (`moon_3_s9zv.stl`, 416.152 triângulos) numa icosfera de subdivisão 7 — 163.842 vértices |
+| `assets/moon-color-4k.jpg` | Mosaico de cor real da Lua, LROC WAC 4096×2048 (NASA SVS CGI Moon Kit, domínio público) |
+| `assets/moon-normal-4k.jpg` | Normal map 4096×2048 gerado da elevação LOLA (Sobel, relevo realçado) |
+| `assets/moon-height-2k.jpg` | Elevação LOLA 2048×1024 para displacement + bump |
+| `js/moon-data.js` | Molde 3D anterior (`moon_3_s9zv.stl` amostrado) — hoje só fallback se a textura NASA não carregar |
 | `js/app.js` | Cena 3D, câmera, linha do tempo e painéis |
 | `tests/core.test.js` | Testes do núcleo científico |
 | `package.json` | Metadados do projeto e o script de testes |
@@ -98,4 +101,4 @@ _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do
 
 Incremento 1 concluído: três locais candidatos avaliáveis na cena 3D. Próximo passo planejado: dados reais (LOLA e SPICE) no lugar dos sintéticos.
 
-Melhorias recentes de cena (sem mudar o núcleo científico nem as métricas): fundo refeito sem imagem pronta — galáxia espiral 3D de partículas girando com rotação diferencial, faixa da Via Láctea em partículas e Lua reconstruída do molde 3D do projeto (antes era esfera com textura procedural pixelada); cor sRGB/ACES e texturas de albedo em sRGB, halo atrás da Lua, marcador do polo que some quando ele está atrás do globo, sombra visual do terreno com cache por azimute/elevação (menos ray marching por quadro), `dt` limitado ao voltar de outra aba, suavização de câmera independente da taxa de quadros, zoom por pinça e respeito a `prefers-reduced-motion`.
+Melhorias recentes de cena (sem mudar o núcleo científico nem as métricas): fundo refeito sem imagem pronta — galáxia espiral 3D de partículas girando com rotação diferencial, faixa da Via Láctea em partículas e Lua realista com dados NASA (LROC WAC 4K + normal/displacement LOLA; antes era o molde STL com cor por vértice, que virou fallback); cor sRGB/ACES e texturas de albedo em sRGB, halo atrás da Lua, marcador do polo que some quando ele está atrás do globo, sombra visual do terreno com cache por azimute/elevação (menos ray marching por quadro), `dt` limitado ao voltar de outra aba, suavização de câmera independente da taxa de quadros, zoom por pinça e respeito a `prefers-reduced-motion`.

@@ -13,7 +13,7 @@ let sel=0,tH=0,playing=false,dirty=true,local=false,globe=true;
 // ---- Cena 3D ----
 const cv=$('c');let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(err){const e=$('glerr');if(e)e.hidden=false;throw err;}
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));
-renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12; // cor mais rica, sem estourar o regolito
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0; // cor mais rica, sem estourar o regolito
 const MAXAN=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x02030a);scene.fog=new THREE.FogExp2(0x04060c,.0026);const cam=new THREE.PerspectiveCamera(40,1,.05,2000);
 const pos=new Float32Array(N*N*3),col=new Float32Array(N*N*3).fill(1),uv=new Float32Array(N*N*2),idx=[];
@@ -57,9 +57,29 @@ function moonGeo(){
   g.setAttribute('position',new THREE.BufferAttribute(pos,3));
   g.setAttribute('color',new THREE.BufferAttribute(col,3));
   g.setIndex(new THREE.BufferAttribute(idx,1));g.computeVertexNormals();return g;}
-const moon=new THREE.Mesh(moonGeo(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.97,metalness:0,fog:false}));scene.add(moon);
+// Lua realista: mosaico LROC WAC 4K (NASA SVS CGI Moon Kit) + normal map gerado da elevação
+// LOLA + displacement do mesmo LOLA (molde real). Arquivos locais em assets/; se faltarem,
+// tenta a fonte NASA; se tudo falhar, volta ao molde STL com cor por vértice.
+const moonMat=new THREE.MeshStandardMaterial({color:0xc4c4c4,roughness:1,metalness:0,fog:false});
+const moon=new THREE.Mesh(new THREE.SphereGeometry(30,384,192),moonMat);
+moon.rotation.y=-.97; // lado visível (mares) voltado para a câmera inicial
+scene.add(moon);
+(function loadMoonTex(){
+  const NASA='https://assets.science.nasa.gov/dynamicimage/assets/science/cds/svs/a000000/a004700/a004720/';
+  const jobs=[
+    ['assets/moon-color-4k.jpg',NASA+'lroc_color_poles_4k.tif?w=4096',t=>{t.encoding=THREE.sRGBEncoding;moonMat.map=t;}],
+    ['assets/moon-normal-4k.jpg',null,t=>{moonMat.normalMap=t;moonMat.normalScale=new THREE.Vector2(1.15,1.15);}],
+    ['assets/moon-height-2k.jpg',NASA+'ldem_16_uint.tif?w=2048',t=>{moonMat.displacementMap=t;moonMat.displacementScale=.85;moonMat.displacementBias=-.25;moonMat.bumpMap=t;moonMat.bumpScale=.6;}]];
+  let failed=false;
+  jobs.forEach(([local,remote,apply])=>{
+    const tryLoad=(url,next)=>new THREE.TextureLoader().load(url,t=>{t.anisotropy=MAXAN;apply(t);moonMat.needsUpdate=true;},undefined,next);
+    tryLoad(local,()=>{if(remote)tryLoad(remote,()=>{if(apply===jobs[0][2])fallback();});}); // só a cor é essencial; normal/altura são reforço
+  });
+  function fallback(){if(failed)return;failed=true;
+    if(!moonMat.map){moon.geometry.dispose();moon.geometry=moonGeo();moonMat.vertexColors=true;moonMat.needsUpdate=true;}}
+})();
 setTimeout(()=>{const [a,n]=patchTex(),m=terr.material;m.map=a;m.normalMap=n;m.normalScale=new THREE.Vector2(1.2,1.2);m.color.set(0xffffff);m.needsUpdate=true;},600);
-const dl=new THREE.DirectionalLight(0xfff6e8,2.6),amb=new THREE.AmbientLight(0x8d97ab,.55);dl.position.set(70,-30,60);scene.add(dl,amb,new THREE.HemisphereLight(0x9ccaff,0x1a1408,.18)); // earthshine sutil no lado escuro
+const dl=new THREE.DirectionalLight(0xfff4e0,2.15),amb=new THREE.AmbientLight(0x8d97ab,.18);dl.position.set(85,-18,55);scene.add(dl,amb,new THREE.HemisphereLight(0x9ccaff,0x1a1408,.07)); // Sol duro, terminador marcado, earthshine bem fraca
 const galaxy=makeGalaxy();scene.add(galaxy.group,galaxy.band); // galáxia espiral 3D de partículas, girando (js/galaxy.js)
 const dotT=(()=>{const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(k);})();
 function starLayer(n,seed){const a=new Float32Array(n*3);let sd=seed;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
@@ -92,7 +112,7 @@ function updateTerrain(az,el){ // o Sol vira luz direcional; a sombra por vérti
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const k=j*N+i,x=-SIZE/2+i*DX,y=-SIZE/2+j*DX,lit=el>horizonAt(x,y,az,0,30,DX*1.5),q=Math.max(0,Math.min(1,(Math.hypot(x,y)-11)/7.5)),fade=1-.88*q*q*(3-2*q),v=(lit?1:.3)*fade;
     col[3*k]=v;col[3*k+1]=v;col[3*k+2]=v*(lit?1:1.08);} // borda escurece e some no fundo, sem corte serrilhado aparente
   geo.attributes.color.needsUpdate=true;}
-function setLights(){if(globe){dl.position.set(70,-30,60);dl.intensity=2.6;amb.intensity=.55;}else{dl.intensity=3;amb.intensity=.5;}}
+function setLights(){if(globe){dl.position.set(85,-18,55);dl.intensity=2.15;amb.intensity=.18;}else{dl.intensity=3;amb.intensity=.5;}}
 
 // ---- Câmera orbital ----
 let lastInt=0;
@@ -146,7 +166,7 @@ let last=performance.now(),su0;
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now; // dt limitado: voltar de outra aba não faz a cena pular
   if(playing){tH=(tH+(+$('sp').value)*dt)%Math.ceil(SYN*24);$('rg').value=Math.floor(tH);dirty=true;}
   if(dirty){su0=ui();updateTerrain(su0.az,su0.el);dirty=false;}
-  if(globe&&!RM)moon.rotation.y+=dt*.05;
+  if(globe&&!RM)moon.rotation.y+=dt*.025;
   galaxy.update(RM?0:now/1000,renderer.getPixelRatio());if(!RM){tw.forEach(q=>q.rotation.y+=dt*.004);tw[0].material.opacity=.55+.45*Math.sin(now/650);tw[1].material.opacity=.55+.45*Math.sin(now/650+2.4);stepComets(dt);}
   if(globe){const pv=new THREE.Vector3(0,-30.8,0),facing=pv.clone().normalize().dot(cam.position.clone().normalize())>-.12,v=pv.project(cam),q=$('pin').style;
     q.opacity=facing&&v.z<1?'1':'0';q.left=((v.x+1)/2*innerWidth)+'px';q.top=((1-v.y)/2*innerHeight)+'px';} // some quando o polo está atrás da Lua
