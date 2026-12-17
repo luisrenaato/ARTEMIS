@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="ARTEMIS">
+  <rect width="96" height="96" rx="22" fill="#0d121c"/>
+  <rect x="1" y="1" width="94" height="94" rx="21" fill="none" stroke="rgba(255,255,255,.14)"/>
+  <!-- órbita -->
+  <ellipse cx="48" cy="50" rx="36" ry="13.5" fill="none" stroke="#a8c8ec" stroke-width="2.4" opacity=".85" transform="rotate(-18 48 50)"/>
+  <!-- Lua crescente -->
+  <mask id="cres"><circle cx="46" cy="48" r="26" fill="#fff"/><circle cx="60" cy="40" r="22" fill="#000"/></mask><circle cx="46" cy="48" r="26" fill="#eef2f8" mask="url(#cres)"/>
+  <circle cx="41" cy="42" r="4.2" fill="#c3ccd9"/>
+  <circle cx="35" cy="58" r="3" fill="#c3ccd9"/>
+  <!-- polo sul -->
+  <circle cx="48" cy="74.5" r="3.4" fill="#e3c58f"/>
+  <circle cx="48" cy="74.5" r="6.5" fill="none" stroke="#e3c58f" stroke-width="1.4" opacity=".55"/>
+  <!-- estrela -->
+  <path d="M74 18l1.7 4.3L80 24l-4.3 1.7L74 30l-1.7-4.3L68 24l4.3-1.7Z" fill="#dbeafe"/>
+</svg>

@@ -1,4 +1,6 @@
-# 🌙 ARTEMIS — Lunar Landing Site Navigator
+![ARTEMIS — Lunar Landing Site Navigator](assets/banner.svg)
+
+# ARTEMIS — Lunar Landing Site Navigator
 
 Ferramenta 3D para explorar um terreno lunar e avaliar locais de pouso pela visibilidade do Sol e da Terra ao longo do tempo.
 
@@ -31,6 +33,7 @@ _A cena principal do aplicativo: a Lua realista com textura NASA LROC/LOLA, a ga
 | Métricas por local | Percentual de tempo visível, maior janela contínua e número de transições |
 | Cena 3D | Terreno texturizado por código, globo lunar realista (NASA LROC 4K + LOLA), galáxia espiral de partículas animada, câmera e linha do tempo interativas |
 | Acabamento 3D/fundo | Galáxia espiral 3D de partículas (76 mil pontos: braços, bojo, faixas de poeira e rotação diferencial no shader), faixa da Via Láctea em partículas, Lua realista: mosaico LROC WAC 4096×2048, normal map gerado da elevação LOLA, displacement + bump do mesmo LOLA, Sol duro com terminador marcado e earthshine fraca (molde STL anterior virou só fallback sem textura), cor sRGB + tone mapping ACES, halo de earthshine e cometas cenográficos — nenhum fundo é imagem pronta |
+| Identidade visual | Marca própria (Lua crescente, órbita e polo sul marcado em amarelo suave) no favicon, no topo e na tela inicial; banner do README na mesma pegada — vidro escuro, azul claro e amarelo só como dado do Sol |
 | Interface limpa | Painéis de vidro escuro com bordas suaves, escolhas (sítios e câmera) em grade espaçada sem sobreposição — o marcador do polo some em vez de ficar por cima do cartão —, ação principal em branco neutro e amarelo suave só como dado do Sol; seleção em azul claro, layout conferido em desktop e celular |
 | Toque e acessibilidade | Pinça para zoom no celular, `prefers-reduced-motion` respeitado (sem rotação/cometas automáticos), aviso claro se o Three.js/WebGL não carregar |
 | Testes do núcleo | O núcleo científico roda sem DOM e tem testes próprios (`tests/core.test.js`) |
@@ -60,7 +63,9 @@ _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do
 
 | Caminho | O que é |
 |---|---|
-| `index.html` | Marcação da interface |
+| `index.html` | Marcação da interface (favicon e tela inicial com a marca) |
+| `assets/logo.svg` · `assets/favicon.svg` · `assets/banner.svg` | Identidade visual: marca, favicon e banner do README |
+| `assets/logo.png` · `assets/apple-touch-icon.png` | Marca em PNG (compartilhamento e ícone de tela inicial) |
 | `css/style.css` | Estilos (paleta azul/amarelo em variáveis CSS) |
 | `js/core.js` | Núcleo científico, sem DOM: DEM sintético, horizonte por ray marching com curvatura, visibilidade do Sol e da Terra, janelas e métricas |
 | `js/procedural.js` | Textura do terreno gerada por código |

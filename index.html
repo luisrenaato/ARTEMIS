@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04060c">
 <meta name="description" content="ARTEMIS — navegador 3D de locais de pouso no polo sul lunar: visibilidade do Sol e da Terra (demonstração, dados sintéticos).">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='42' fill='%23c9ccd4'/%3E%3Ccircle cx='36' cy='40' r='9' fill='%239a9ea8'/%3E%3Ccircle cx='62' cy='62' r='7' fill='%239a9ea8'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta property="og:title" content="ARTEMIS — Lunar Landing Site Navigator">
+<meta property="og:description" content="Explore o polo sul lunar em 3D: tem Sol ali? Dá para ver a Terra dali?">
+<meta property="og:image" content="assets/logo.png">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <title>ARTEMIS — Lunar Landing Site Navigator</title>
 <link rel="stylesheet" href="css/style.css">
@@ -14,7 +18,7 @@
 <canvas id="c" role="img" aria-label="Terreno lunar sintético em 3D. Arraste para girar, pinça ou roda do mouse para zoom."></canvas>
 <div id="glerr" class="p" hidden><h3>Não consegui abrir a cena 3D</h3><p class="sub">O Three.js (via CDN) ou o WebGL não carregou. Confira a conexão e recarregue a página.</p></div>
 <div id="vig"></div>
-<header id="top"><div><h1>ARTEMIS</h1><div class="sub">Lunar Landing Site Navigator · Incremento 1</div></div>
+<header id="top"><div class="brand"><img class="logo" src="assets/logo.svg" alt="" width="40" height="40"><div><h1>ARTEMIS</h1><div class="sub">Lunar Landing Site Navigator · Incremento 1</div></div></div>
 <nav id="tg" aria-label="Mostrar ou ocultar painéis">
   <button id="tgL" aria-pressed="true" title="Sítios e câmera"><i>☰</i><span>Sítios</span></button>
   <button id="tgR" aria-pressed="true" title="Dados do sítio"><i>▤</i><span>Dados</span></button>
@@ -24,10 +28,10 @@
 <div class="badge">DEMONSTRAÇÃO · dados sintéticos</div></header>
 
 <div id="pin" class="pin">Polo sul lunar</div>
-<div id="intro"><div class="p"><h3>Bem-vindo ao ARTEMIS</h3>
+<div id="intro"><div class="p hero"><div class="hero-brand"><img class="logo" src="assets/logo.svg" alt="Marca do ARTEMIS: Lua crescente com órbita e o polo sul marcado" width="64" height="64"><div><div class="k">POLO SUL LUNAR · 3D</div><h3>ARTEMIS</h3><div class="sub">Lunar Landing Site Navigator</div></div></div>
 <p>Você está olhando para a <b>Lua</b>. As próximas missões vão pousar perto do <b>polo sul</b>. Lá o Sol fica quase colado no horizonte: montanhas fazem sombras enormes e o fundo de crateras fica escuro.</p>
 <p>O app responde duas perguntas para cada lugar de pouso: <b>1) Tem Sol ali?</b> e <b>2) Dá para ver a Terra dali</b> (para se comunicar)?</p>
-<ol><li>Arraste para girar a Lua.</li><li>Clique em “Descer ao polo sul”.</li><li>Escolha um sítio e aperte “Reproduzir”.</li></ol>
+<ol class="steps"><li><span>1</span>Arraste para girar a Lua.</li><li><span>2</span>Desça ao polo sul.</li><li><span>3</span>Escolha um sítio e reproduza o mês.</li></ol>
 <p class="sub">Aviso: nesta versão o terreno, o Sol e a Terra são de demonstração. Ainda não são dados reais da NASA.</p>
 <button id="ok">Entendi, vamos explorar</button></div></div>
 <div id="gcard" class="p"><div class="k">POLO SUL LUNAR</div><p>Aqui o Sol quase não sobe. Montanhas e crateras decidem quem tem luz e quem consegue ver a Terra.</p><button id="go">Descer ao polo sul →</button></div>
