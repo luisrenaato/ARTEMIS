@@ -180,4 +180,6 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now; // dt limit
   cam.position.set(cs.tx+cs.r*Math.sin(cs.ph)*Math.sin(cs.th),cs.ty+cs.r*Math.cos(cs.ph),cs.tz+cs.r*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.tx,cs.ty,cs.tz);
   renderer.render(scene,cam);requestAnimationFrame(frame);}
 function resize(){const w=innerWidth,h=innerHeight;renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setClearColor(0x02030a);}
-addEventListener('resize',resize);resize();setMode('globe');requestAnimationFrame(frame);
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,60));
+if(window.visualViewport)visualViewport.addEventListener('resize',resize); // barra do navegador no celular
+resize();setMode('globe');requestAnimationFrame(frame);
