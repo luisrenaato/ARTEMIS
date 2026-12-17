@@ -57,7 +57,7 @@ function moonGeo(){
   const nbSum=new Float32Array(n),nbCnt=new Float32Array(n);
   faces.forEach((f,k)=>{idx.set(f,k*3);
     for(let e=0;e<3;e++){nbSum[f[e]]+=rel[f[(e+1)%3]]+rel[f[(e+2)%3]];nbCnt[f[e]]+=2;}});
-  for(let i=0;i<n;i++){const v=verts[i],r=30*(1+(rel[i]-1)*1.45); // relevo realçado 1,45x para leitura
+  for(let i=0;i<n;i++){const v=verts[i],r=30*(1+(rel[i]-1)*1.15); // relevo 1,15x: leitura sem silhueta craquelada (fallback)
     pos.set([v[0]*r,v[1]*r,v[2]*r],i*3);
     const curv=rel[i]-nbSum[i]/nbCnt[i]; // >0 borda/pico, <0 fundo de cratera
     let a=.135+Math.max(-.09,Math.min(.09,(rel[i]-1)*2.0))+Math.max(-.07,Math.min(.10,curv*18));
@@ -73,7 +73,7 @@ function moonGeo(){
 const imTex=instantMoonTex();imTex.anisotropy=MAXAN;
 // map+emissiveMap desde o primeiro quadro: textura sempre, inclusive no lado escuro (earthshine)
 const moonMat=new THREE.MeshStandardMaterial({map:imTex,emissiveMap:imTex,emissive:0x161616,color:0xf4f1ec,roughness:1,metalness:0,fog:false});
-const moon=new THREE.Mesh(new THREE.SphereGeometry(30,384,192),moonMat);
+const moon=new THREE.Mesh(new THREE.SphereGeometry(30,MOBILE?320:512,MOBILE?160:256),moonMat); // malha densa: silhueta amostrada fina, sem degrau na borda
 moon.rotation.y=-.97; // lado visível (mares) voltado para a câmera inicial
 scene.add(moon);
 (function loadMoonTex(){
@@ -83,6 +83,17 @@ scene.add(moon);
   const asTex=(img,srgb)=>{const t=new THREE.Texture(img);t.anisotropy=MAXAN;
     t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;
     if(srgb)t.encoding=THREE.sRGBEncoding;t.needsUpdate=true;return t;};
+  // Elevação suavizada p/ displacement: reduz p/ 256x128 e amplia de volta (sem blur de
+  // canvas, que trava). O displacement cru do LOLA 2K, amostrado por vértice, deixava a
+  // borda (limb) craquelada/serrilhada; suavizado, só o relevo largo mexe na silhueta.
+  // Desenha 3 cópias lado a lado p/ a emenda de longitude não criar degrau.
+  const smoothHeight=img=>{const sw=256,sh=128;
+    const s=document.createElement('canvas');s.width=sw*3;s.height=sh;
+    const sg=s.getContext('2d');sg.imageSmoothingEnabled=true;sg.imageSmoothingQuality='high';
+    for(const dx of[-sw,0,sw])sg.drawImage(img,dx,0,sw,sh);
+    const c=document.createElement('canvas');c.width=1024;c.height=512;
+    const g=c.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.drawImage(s,sw,0,sw,sh,0,0,1024,512);return c;};
   Promise.all([
     loadImg('assets/moon-color-4k.jpg',NASA+'lroc_color_poles_4k.tif?w=4096'),
     loadImg('assets/moon-normal-4k.jpg',null),
@@ -90,8 +101,9 @@ scene.add(moon);
   ]).then(([color,normal,height])=>{
     if(color){const t=asTex(color,true);moonMat.map=t;moonMat.emissiveMap=t;}
     else{moon.geometry.dispose();moon.geometry=moonGeo();moonMat.map=null;moonMat.emissiveMap=null;moonMat.vertexColors=true;}
-    if(normal){moonMat.normalMap=asTex(normal,false);moonMat.normalScale=new THREE.Vector2(.8,.8);}
-    if(height){const t=asTex(height,false);moonMat.displacementMap=t;moonMat.displacementScale=.5;moonMat.displacementBias=-.15;moonMat.bumpMap=t;moonMat.bumpScale=.3;}
+    if(normal){moonMat.normalMap=asTex(normal,false);moonMat.normalScale=new THREE.Vector2(.55,.55);} // relevo presente sem craquelar no ângulo rasante da borda
+    if(height){moonMat.displacementMap=asTex(smoothHeight(height),false);moonMat.displacementScale=.16;moonMat.displacementBias=-.05; // silhueta suave: só relevo largo, escala baixa
+      moonMat.bumpMap=asTex(height,false);moonMat.bumpScale=.12;}
     moonMat.needsUpdate=true;
     // Terreno do polo: mesma imagem NASA vira textura em alta resolução (4096 desktop / 2048 celular)
     const size=Math.min(MOBILE?2048:4096,renderer.capabilities.maxTextureSize);
