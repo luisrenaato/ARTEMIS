@@ -11,13 +11,13 @@
 <meta property="og:description" content="Explore o polo sul lunar em 3D: tem Sol ali? Dá para ver a Terra dali?">
 <meta property="og:image" content="assets/logo.png">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-<link rel="preload" as="image" href="assets/moon-color-4k.jpg">
-<link rel="preload" as="image" href="assets/moon-normal-4k.jpg">
+<link rel="preload" as="image" href="assets/moon-color-4k.jpg" media="(pointer:fine) and (min-width:700px)">
+<link rel="preload" as="image" href="assets/moon-normal-4k.jpg" media="(pointer:fine) and (min-width:700px)">
 <title>ARTEMIS — Lunar Landing Site Navigator</title>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Terreno lunar sintético em 3D. Arraste para girar, pinça ou roda do mouse para zoom."></canvas>
+<canvas id="c" tabindex="0" role="application" aria-label="Cena 3D da Lua. Arraste para girar, pinça ou roda do mouse para zoom. No teclado: setas giram a câmera, + e − dão zoom."></canvas>
 <div id="glerr" class="p" hidden><h3>Não consegui abrir a cena 3D</h3><p class="sub">O Three.js (via CDN) ou o WebGL não carregou. Confira a conexão e recarregue a página.</p></div>
 <div id="vig"></div>
 <header id="top"><div class="brand"><img class="logo" src="assets/logo.svg" alt="" width="40" height="40"><div><h1>ARTEMIS</h1><div class="sub">Lunar Landing Site Navigator · Incremento 1</div></div></div>
@@ -30,7 +30,7 @@
 <div class="badge">DEMONSTRAÇÃO · dados sintéticos</div></header>
 
 <div id="pin" class="pin">Polo sul lunar</div>
-<div id="intro"><div class="p hero"><div class="hero-brand"><img class="logo" src="assets/logo.svg" alt="Marca do ARTEMIS: Lua crescente com órbita e o polo sul marcado" width="64" height="64"><div><div class="k">POLO SUL LUNAR · 3D</div><h3>ARTEMIS</h3><div class="sub">Lunar Landing Site Navigator</div></div></div>
+<div id="intro"><div class="p hero" role="dialog" aria-modal="true" aria-label="Introdução ao ARTEMIS"><div class="hero-brand"><img class="logo" src="assets/logo.svg" alt="Marca do ARTEMIS: Lua crescente com órbita e o polo sul marcado" width="64" height="64"><div><div class="k">POLO SUL LUNAR · 3D</div><h3>ARTEMIS</h3><div class="sub">Lunar Landing Site Navigator</div></div></div>
 <p>Você está olhando para a <b>Lua</b>. As próximas missões vão pousar perto do <b>polo sul</b>. Lá o Sol fica quase colado no horizonte: montanhas fazem sombras enormes e o fundo de crateras fica escuro.</p>
 <p>O app responde duas perguntas para cada lugar de pouso: <b>1) Tem Sol ali?</b> e <b>2) Dá para ver a Terra dali</b> (para se comunicar)?</p>
 <ol class="steps"><li><span>1</span>Arraste para girar a Lua.</li><li><span>2</span>Desça ao polo sul.</li><li><span>3</span>Escolha um sítio e reproduza o mês.</li></ol>
@@ -57,7 +57,7 @@
       <div class="row"><span>Az / El</span><b id="eav"></b></div><div class="row"><span>Horizonte</span><b id="eah"></b></div></div>
   </div>
   <h2>Perfil do horizonte · 0–360°</h2>
-  <canvas id="hz" class="g" width="640" height="190"></canvas>
+  <canvas id="hz" class="g" width="640" height="190" role="img" aria-label="Gráfico do horizonte e da visibilidade do Sol e da Terra"></canvas>
   <h2>Mês sinódico · 29,53 d</h2>
   <div class="g4">
     <div class="stat"><b id="m1"></b><span>Sol visível</span></div>
@@ -70,9 +70,9 @@
 
 <footer id="bot" class="p">
   <div class="row"><span class="mut"><span style="color:var(--sun)">■</span> Sol &nbsp; <span style="color:var(--earth)">■</span> Terra &nbsp; · tom forte = ON, médio = parcial, apagado = OFF</span><b id="tlab"></b></div>
-  <canvas id="st" class="g" width="1200" height="40" style="margin-top:10px"></canvas>
+  <canvas id="st" class="g" width="1200" height="40" style="margin-top:10px" role="img" aria-label="Faixa de estado de iluminação ao longo do tempo"></canvas>
   <div id="tl">
-    <button id="pl" aria-label="Reproduzir ou pausar">▶ Reproduzir</button>
+    <button id="pl" aria-pressed="false">▶ Reproduzir</button>
     <select id="sp" aria-label="Velocidade"><option value="6">6 h/s</option><option value="24" selected>1 d/s</option><option value="72">3 d/s</option></select>
     <input id="rg" type="range" min="0" max="708" step="1" value="0" aria-label="Instante">
   </div>

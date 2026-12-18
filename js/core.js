@@ -16,7 +16,7 @@ const MED=(()=>{const r=mkRng(23),L=[[-6,5,9,1,0],[9,-8,4,1,0],[5,9,3,1,0]];for(
 const H=new Float32Array(N*N);
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=-SIZE/2+i*DX,y=-SIZE/2+j*DX;H[j*N+i]=.12*(fb2(x/6+3,y/6)-.5)+2.2*Math.exp(-(((x-12)**2+(y+5)**2)/32));}
 for(const c of MED)stamp(H,N,-SIZE/2,DX,c);
-function heightAt(x,y){const fx=(x+SIZE/2)/DX,fy=(y+SIZE/2)/DX;
+function heightAt(x,y){const fx=Math.max(0,Math.min(N-1,(x+SIZE/2)/DX)),fy=Math.max(0,Math.min(N-1,(y+SIZE/2)/DX)); // fora do DEM: borda, sem extrapolar
   const i=Math.max(0,Math.min(N-2,Math.floor(fx))),j=Math.max(0,Math.min(N-2,Math.floor(fy)));
   const u=fx-i,v=fy-j,a=H[j*N+i],b=H[j*N+i+1],c=H[(j+1)*N+i],d=H[(j+1)*N+i+1];
   return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v;}
@@ -39,6 +39,11 @@ function series(p){const n=Math.ceil(SYN*24),S=new Uint8Array(n),E=new Uint8Arra
   for(let k=0;k<n;k++){const t=k/24,s=sunSim(t),e=earthSim(t);
     S[k]=state(s.el,interp(p,s.az),SEMI_SUN);E[k]=state(e.el,interp(p,e.az),SEMI_EARTH);}return{S,E};}
 function metrics(S){let on=0,best=0,run=0,tr=0;for(let k=0;k<S.length;k++){const v=S[k]>0;if(v){on++;run++;best=Math.max(best,run);}else run=0;
-  if(k>0&&(S[k]>0)!==(S[k-1]>0))tr++;}return{pct:100*on/S.length,longestH:best,transitions:tr};}
+  if(k>0&&(S[k]>0)!==(S[k-1]>0))tr++;}
+  // o mês sinódico é um ciclo: janela que cruza a virada (fim+início) é uma só, e a transição da virada conta
+  if(on===S.length)best=S.length;
+  else if(S.length>1&&S[0]>0&&S[S.length-1]>0){let ini=0;while(S[ini]>0)ini++;let fim=0;while(S[S.length-1-fim]>0)fim++;best=Math.max(best,ini+fim);}
+  if(S.length>1&&(S[0]>0)!==(S[S.length-1]>0))tr++;
+  return{pct:100*on/S.length,longestH:best,transitions:tr};}
 
 if(typeof module!=='undefined')module.exports={R,N,SIZE,DX,H,heightAt,horizonAt,profile,interp,sunSim,earthSim,state,series,metrics,SYN};

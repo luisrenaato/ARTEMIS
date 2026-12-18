@@ -26,7 +26,14 @@ const S=[[-6,5],[12,-5],[3,5]].map(([x,y])=>{const pr=c.profile(x,y),r=c.series(
 console.table(S);
 T('piso da cratera: menos Sol que o pico',+S[0].sun<+S[1].sun);
 T('piso da cratera: horizonte mínimo > 1.54° (Sol sintético nunca visível)',+S[0].min>1.54&&+S[0].sun==0,`min=${S[0].min} sun=${S[0].sun}%`);T('sem NaN nos perfis',S.every(r=>r.max!=='NaN'));
-// 9. performance
+// 9. mês é ciclo: janela cruzando a virada conta inteira; transição da virada conta
+const mw=c.metrics(new Uint8Array([1,1,0,1,1,1]));
+T('metrics: maior janela cruza a virada do mês (2+3=5)',mw.longestH===5&&mw.transitions===2,`longest=${mw.longestH} tr=${mw.transitions}`);
+const mt=c.metrics(new Uint8Array([0,1,1,0,1]));
+T('metrics: transição na virada conta (total par)',mt.transitions===4&&mt.longestH===2,`longest=${mt.longestH} tr=${mt.transitions}`);
+T('metrics: tudo ligado = mês inteiro, sem transição',(()=>{const m=c.metrics(new Uint8Array([2,2,2]));return m.longestH===3&&m.transitions===0;})());
+T('heightAt fora do DEM = borda (sem extrapolar)',c.heightAt(30,0)===c.heightAt(20,0)&&c.heightAt(-30,5)===c.heightAt(-20,5));
+// 10. performance
 let t0=Date.now();for(let i=0;i<2;i++)for(let j=0;j<c.N;j++)for(let k=0;k<c.N;k++)c.horizonAt(-20+k*c.DX,-20+j*c.DX,100,0);
 console.log('2 atualizações de sombra (96x96):',Date.now()-t0,'ms');
 console.log(`${ok} ok, ${bad} falhas`);process.exit(bad?1:0);
