@@ -34,10 +34,10 @@ function makeGalaxy(){
   geo.setAttribute('aScale',new THREE.BufferAttribute(scale,1));
   geo.setAttribute('aRand',new THREE.BufferAttribute(rand,1));
   const mat=new THREE.ShaderMaterial({
-    uniforms:{uTime:{value:0},uPx:{value:1},uR:{value:R}},
+    uniforms:{uTime:{value:0},uPx:{value:1},uR:{value:R},uDim:{value:.42}},
     vertexShader:`
       attribute vec3 aColor;attribute float aScale;attribute float aRand;
-      uniform float uTime,uPx,uR;varying vec3 vC;varying float vA;
+      uniform float uTime,uPx,uR,uDim;varying vec3 vC;varying float vA;
       void main(){
         vec3 p=position;float r=length(p.xz);
         float ang=uTime*0.030/(0.22+r/uR); // rotação diferencial: o centro gira mais rápido que a borda
@@ -46,7 +46,7 @@ function makeGalaxy(){
         p.y+=sin(uTime*.35+aRand*40.0)*1.6;
         vec4 mv=modelViewMatrix*vec4(p,1.0);
         gl_PointSize=aScale*uPx*1500.0/max(1.0,-mv.z);
-        vC=aColor;vA=.75+.25*sin(uTime*(1.2+aRand*2.4)+aRand*80.0); // cintilação leve
+        vC=aColor;vA=(.75+.25*sin(uTime*(1.2+aRand*2.4)+aRand*80.0))*uDim; // fundo discreto: a Lua é a protagonista // cintilação leve
         gl_Position=projectionMatrix*mv;
       }`,
     fragmentShader:`
@@ -73,7 +73,7 @@ function makeGalaxy(){
   dgeo.setAttribute('aScale',new THREE.BufferAttribute(dscale,1));
   dgeo.setAttribute('aRand',new THREE.BufferAttribute(drand,1));
   const dmat=new THREE.ShaderMaterial({
-    uniforms:{uTime:{value:0},uPx:{value:1},uR:{value:R}},
+    uniforms:{uTime:{value:0},uPx:{value:1},uR:{value:R},uDim:{value:.42}},
     vertexShader:mat.vertexShader.replace('attribute vec3 aColor;','').replace('vC=aColor;','vC=vec3(0.015,0.010,0.020);'),
     fragmentShader:`
       varying vec3 vC;varying float vA;
@@ -91,9 +91,9 @@ function makeGalaxy(){
     r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,1)');
     r.addColorStop(.25,'rgba(255,255,255,.45)');r.addColorStop(1,'rgba(255,255,255,0)');
     g.fillStyle=r;g.fillRect(0,0,128,128);return new THREE.CanvasTexture(k);})();
-  const core=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd9a0,transparent:true,opacity:.34,
+  const core=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0xffd9a0,transparent:true,opacity:.15,
     blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));core.scale.set(150,150,1);core.renderOrder=-2;
-  const haloG=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x5f8dff,transparent:true,opacity:.16,
+  const haloG=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color:0x5f8dff,transparent:true,opacity:.07,
     blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));haloG.scale.set(560,560,1);haloG.renderOrder=-3;
   group.add(haloG,core);
   group.position.set(11,622,-439);
@@ -113,7 +113,7 @@ function makeGalaxy(){
   bgeo.setAttribute('position',new THREE.BufferAttribute(bpos,3));
   bgeo.setAttribute('color',new THREE.BufferAttribute(bcol,3));
   const band=new THREE.Points(bgeo,new THREE.PointsMaterial({size:1.9,vertexColors:true,transparent:true,
-    opacity:.6,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,sizeAttenuation:false}));
+    opacity:.32,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,sizeAttenuation:false}));
   band.frustumCulled=false;band.renderOrder=-3;
   return{group,band,update(t,px){mat.uniforms.uTime.value=t;dmat.uniforms.uTime.value=t;band.rotation.y=t*.004;
     mat.uniforms.uPx.value=px;dmat.uniforms.uPx.value=px;}};
