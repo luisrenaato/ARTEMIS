@@ -206,6 +206,9 @@ O botão **Reproduzir/Pausar** avança o instante simulado em 6 horas, 1 dia (pa
 **Como aproximo e afasto a câmera?**
 Com a roda do mouse sobre a cena: na vista da Lua inteira a distância fica entre 36 e 150, e nas vistas de terreno entre 3 e 120 — os limites evitam entrar dentro do relevo ou se perder no espaço. Arrastar gira a cena; na vista do polo, se você ficar mais de 3 segundos sem tocar, a câmera volta a girar devagar sozinha (na vista perto do sítio, não gira).
 
+**Escondi os painéis com o Limpar. Como trago de volta?**
+É só tocar em **Limpar** de novo: ele guarda a combinação de painéis que estava aberta e restaura exatamente essa combinação (`js/ui.js`). No celular (até 700px), abrir **Sítios** fecha **Dados** e vice-versa, para um painel não cobrir o outro; a tela já abre com Dados e Tempo visíveis e Sítios fechado.
+
 ## ♿ Acessibilidade
 
 - A cena 3D, a navegação de painéis e os controles de tempo (reproduzir/pausar, velocidade e instante) têm `aria-label` em português, para leitor de tela anunciar o que cada controle faz.
