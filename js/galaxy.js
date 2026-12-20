@@ -115,6 +115,6 @@ function makeGalaxy(){
   const band=new THREE.Points(bgeo,new THREE.PointsMaterial({size:1.9,vertexColors:true,transparent:true,
     opacity:.32,depthWrite:false,fog:false,blending:THREE.AdditiveBlending,sizeAttenuation:false}));
   band.frustumCulled=false;band.renderOrder=-3;
-  return{group,band,update(t,px){mat.uniforms.uTime.value=t;dmat.uniforms.uTime.value=t;band.rotation.y=t*.004;
+  return{group,band,setDim(v){mat.uniforms.uDim.value=v;dmat.uniforms.uDim.value=v;band.material.opacity=v*.76;},update(t,px){mat.uniforms.uTime.value=t;dmat.uniforms.uTime.value=t;band.rotation.y=t*.004;
     mat.uniforms.uPx.value=px;dmat.uniforms.uPx.value=px;}};
 }

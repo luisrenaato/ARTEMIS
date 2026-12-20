@@ -110,7 +110,7 @@ scene.add(moon);
     moonMat.needsUpdate=true;
     // Terreno do polo: mesma imagem NASA vira textura em alta resolução (4096 desktop / 2048 celular)
     const size=Math.min(MOBILE?2048:4096,renderer.capabilities.maxTextureSize);
-    if(color){const[a,n]=nasaPatchTex(color,normal,size);a.anisotropy=MAXAN;n.anisotropy=MAXAN;
+    if(albedo||color){const[a,n]=nasaPatchTex(albedo||color,normal,size); // terreno no mesmo albedo escuro do globo: polo não volta bege lavadoa.anisotropy=MAXAN;n.anisotropy=MAXAN;
       terr.material.map=a;terr.material.normalMap=n;terr.material.needsUpdate=true;}
     else{const[a,n]=patchTex();a.anisotropy=MAXAN;n.anisotropy=MAXAN;
       terr.material.map=a;terr.material.normalMap=n;terr.material.needsUpdate=true;}
@@ -121,7 +121,7 @@ const galaxy=makeGalaxy();scene.add(galaxy.group,galaxy.band); // galáxia espir
 const dotT=(()=>{const k=document.createElement('canvas');k.width=k.height=32;const g=k.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.4,'rgba(255,255,255,.6)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return new THREE.CanvasTexture(k);})();
 function starLayer(n,seed){const a=new Float32Array(n*3);let sd=seed;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647;
   for(let i=0;i<n;i++){const u=rn()*2-1,t=rn()*6.283,r=Math.sqrt(1-u*u);a[3*i]=800*r*Math.cos(t);a[3*i+1]=800*u;a[3*i+2]=800*r*Math.sin(t);}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe9ff,size:2.6,map:dotT,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false}));scene.add(pts);return pts;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xdfe9ff,size:2.0,map:dotT,sizeAttenuation:false,transparent:true,depthWrite:false,fog:false}));scene.add(pts);return pts;}
 const tw=[starLayer(1700,3),starLayer(1700,9)];
 // Cometas: cabeça + cauda de sprites aditivos; puramente cenográficos
 const ctex=(()=>{const k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.25,'rgba(190,220,255,.5)');r.addColorStop(1,'rgba(150,190,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(k);})();
@@ -184,7 +184,7 @@ cv.addEventListener('keydown',e=>{const st=e.shiftKey?.3:.1;let ok=true; // tecl
 // ---- UI ----
 const sitesEl=$('sites');SITES.forEach((s,i)=>{const b=document.createElement('button');b.className='site';b.innerHTML='<i class="bd">'+s.id+'</i><div><b>'+s.name.split(' — ')[0]+'</b><span>'+s.name.split(' — ')[1]+'</span></div><u class="dot" title="Sol neste instante"></u>';b.onclick=()=>{sel=i;if(globe)setMode('pole');else if(local)setCam();dirty=true;ui();};sitesEl.appendChild(b);});
 function setMode(m){globe=m==='globe';local=m==='site';setCam();
-  setLights();moon.visible=pole.visible=halo.visible=globe;terr.visible=!globe;markers.forEach(g=>g.visible=!globe);sunO.visible=earO.visible=!globe;
+  setLights();galaxy.setDim(globe?.42:.16);moon.visible=pole.visible=halo.visible=globe;terr.visible=!globe;markers.forEach(g=>g.visible=!globe);sunO.visible=earO.visible=!globe;
   $('pin').style.display=$('gcard').style.display=globe?'':'none';$('right').style.display=$('bot').style.display=globe?'none':'';
   const on={globe:'vm',pole:'vg',site:'vl'}[m];['vm','vg','vl'].forEach(id=>$(id).setAttribute('aria-pressed',id===on));$('vdesc').textContent={globe:'Lua inteira, com o polo sul destacado.',pole:'Terreno de demonstração ao redor do polo sul.',site:'Câmera perto do sítio escolhido.'}[m];dirty=true;}
 $('vm').onclick=()=>setMode('globe');$('vg').onclick=()=>setMode('pole');$('vl').onclick=()=>setMode('site');$('go').onclick=()=>setMode('pole');
