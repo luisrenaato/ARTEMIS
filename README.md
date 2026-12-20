@@ -209,6 +209,9 @@ Com a roda do mouse sobre a cena: na vista da Lua inteira a distância fica entr
 **Escondi os painéis com o Limpar. Como trago de volta?**
 É só tocar em **Limpar** de novo: ele guarda a combinação de painéis que estava aberta e restaura exatamente essa combinação (`js/ui.js`). No celular (até 700px), abrir **Sítios** fecha **Dados** e vice-versa, para um painel não cobrir o outro; a tela já abre com Dados e Tempo visíveis e Sítios fechado.
 
+**Preciso rodar `npm install` antes dos testes?**
+Não. O `package.json` não declara dependências: `npm test` só executa `node tests/core.test.js`, que importa o núcleo científico (`js/core.js`, sem DOM), imprime PASS/FAIL de cada verificação e termina com código de saída 1 se alguma falhar — então dá para conferir o algoritmo sem instalar nada além do Node.js.
+
 ## ♿ Acessibilidade
 
 - A cena 3D, a navegação de painéis e os controles de tempo (reproduzir/pausar, velocidade e instante) têm `aria-label` em português, para leitor de tela anunciar o que cada controle faz.
