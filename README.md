@@ -194,6 +194,12 @@ Porque ele fica no piso de uma cratera de 9 km de raio: o horizonte dele nunca b
 **Por que acompanhar um mês sinódico inteiro, e não um dia só?**
 Porque na Lua o ciclo de luz de um lugar dura 29,53 dias. Uma foto de um instante não diz se haverá energia e comunicação ao longo da missão; a série hora a hora, com os estados visível, parcial e oculto, é o que permite comparar os sítios com justiça.
 
+## ♿ Acessibilidade
+
+- A cena 3D, a navegação de painéis e os controles de tempo (reproduzir/pausar, velocidade e instante) têm `aria-label` em português, para leitor de tela anunciar o que cada controle faz.
+- Com `prefers-reduced-motion` ativado no sistema, as animações dos painéis são desligadas (`css/style.css`).
+- Limite honesto: a leitura dos resultados ainda depende dos painéis visuais; não há descrição textual automática da cena 3D nem dos gráficos por sítio.
+
 ---
 
 ## 📌 Status
