@@ -191,6 +191,9 @@ Não ainda. Eles são calculados sobre o terreno sintético e com posições sim
 **Por que o Sítio A nunca vê o Sol?**
 Porque ele fica no piso de uma cratera de 9 km de raio: o horizonte dele nunca baixa de 8,77° em nenhuma direção, e o Sol simulado nunca sobe acima disso ao longo do mês sinódico. É o exemplo mais claro do problema que o ARTEMIS existe para mostrar — lugar plano não é o mesmo que lugar bom para pousar.
 
+**Ele guarda ou envia algum dado meu?**
+Não. O código próprio não usa `localStorage`, cookies nem chamadas de rede (`fetch`): tudo roda no seu navegador e nada fica salvo entre visitas. A única requisição externa é carregar a biblioteca Three.js do CDN, para desenhar a cena 3D.
+
 **Por que acompanhar um mês sinódico inteiro, e não um dia só?**
 Porque na Lua o ciclo de luz de um lugar dura 29,53 dias. Uma foto de um instante não diz se haverá energia e comunicação ao longo da missão; a série hora a hora, com os estados visível, parcial e oculto, é o que permite comparar os sítios com justiça.
 
