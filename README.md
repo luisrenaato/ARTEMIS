@@ -212,6 +212,9 @@ Com a roda do mouse sobre a cena: na vista da Lua inteira a distância fica entr
 **Preciso rodar `npm install` antes dos testes?**
 Não. O `package.json` não declara dependências: `npm test` só executa `node tests/core.test.js`, que importa o núcleo científico (`js/core.js`, sem DOM), imprime PASS/FAIL de cada verificação e termina com código de saída 1 se alguma falhar — então dá para conferir o algoritmo sem instalar nada além do Node.js.
 
+**O que aparece na aba e ao compartilhar o link?**
+A página declara `lang="pt-BR"`, título "ARTEMIS — Lunar Landing Site Navigator" e viewport com `viewport-fit=cover` para telas com notch (`index.html`). Limite honesto: ainda não há meta description, theme-color nem favicon, então a prévia ao compartilhar pode vir sem descrição e com ícone padrão do navegador.
+
 ## ♿ Acessibilidade
 
 - A cena 3D, a navegação de painéis e os controles de tempo (reproduzir/pausar, velocidade e instante) têm `aria-label` em português, para leitor de tela anunciar o que cada controle faz.
