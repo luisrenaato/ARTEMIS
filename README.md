@@ -203,6 +203,9 @@ A cena limita a resolução de desenho a no máximo 2× a densidade da tela (`js
 **Como controlo a passagem do tempo?**
 O botão **Reproduzir/Pausar** avança o instante simulado em 6 horas, 1 dia (padrão) ou 3 dias por segundo real, à sua escolha; o controle deslizante vai de 0 a 708 horas e, ao chegar ao fim do mês sinódico (29,53 dias), a reprodução recomeça do início em laço.
 
+**Como aproximo e afasto a câmera?**
+Com a roda do mouse sobre a cena: na vista da Lua inteira a distância fica entre 36 e 150, e nas vistas de terreno entre 3 e 120 — os limites evitam entrar dentro do relevo ou se perder no espaço. Arrastar gira a cena; na vista do polo, se você ficar mais de 3 segundos sem tocar, a câmera volta a girar devagar sozinha (na vista perto do sítio, não gira).
+
 ## ♿ Acessibilidade
 
 - A cena 3D, a navegação de painéis e os controles de tempo (reproduzir/pausar, velocidade e instante) têm `aria-label` em português, para leitor de tela anunciar o que cada controle faz.
