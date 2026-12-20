@@ -169,6 +169,17 @@ A leitura é direta: no piso da cratera (A), o horizonte nunca baixa de 8,77°, 
 
 ---
 
+## 🎬 Roteiro de 1 minuto
+
+Para apresentar o ARTEMIS sem enrolar, nesta ordem:
+
+1. **O problema (10s):** pousar na Lua não é só achar um lugar plano — é achar um lugar onde o Sol aparece o bastante para gerar energia e a Terra aparece o bastante para se comunicar. Um morro no caminho muda tudo.
+2. **A cena (20s):** abra o aplicativo, gire a Lua 3D e mostre os três sítios candidatos (A, B e C) no painel. O terreno é gerado por código, sem imagem pronta.
+3. **A leitura (20s):** escolha um sítio e mostre o perfil de horizonte em 360 graus e as séries de visibilidade do Sol e da Terra ao longo do mês sinódico — visível, parcial, oculto.
+4. **O limite honesto (10s):** o algoritmo de horizonte é real e testado (11 verificações); o relevo e as posições ainda são sintéticos. O próximo passo é trocar pelos dados reais do LOLA e pelas efemérides SPICE.
+
+---
+
 ## 📌 Status
 
 Incremento 1 concluído: três locais candidatos avaliáveis na cena 3D. Próximo passo planejado: dados reais (LOLA e SPICE) no lugar dos sintéticos.
