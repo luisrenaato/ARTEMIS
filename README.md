@@ -62,6 +62,7 @@ _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do
 | `js/core.js` | Núcleo científico, sem DOM: DEM sintético, horizonte por ray marching com curvatura, visibilidade do Sol e da Terra, janelas e métricas |
 | `js/procedural.js` | Lua (globo) e textura do terreno gerados por código |
 | `js/app.js` | Cena 3D, câmera, linha do tempo e painéis |
+| `js/ui.js` | Painéis recolhíveis (sítios, dados e tempo), com comportamento próprio no celular |
 | `tests/core.test.js` | Testes do núcleo científico |
 | `package.json` | Metadados do projeto e o script de testes |
 | `LEIA-ME.md` | Notas originais do projeto (o que é real e o que é demonstração) |
@@ -87,6 +88,84 @@ _Vista do terreno no polo sul ao lado do painel de dados de um sítio: perfil do
 2. Dê dois cliques em `index.html` (é preciso internet para carregar o Three.js via cdnjs).
 3. Para rodar os testes do núcleo: `npm test` (ou `node tests/core.test.js`).
 
+
+---
+
+## 🧭 Como usar, passo a passo
+
+1. **Gire a Lua** arrastando a cena, para se localizar.
+2. Clique em **“Descer ao polo sul”** — é perto do polo sul que as próximas missões vão pousar, e é lá que o terreno de demonstração fica.
+3. **Escolha um sítio** (A, B ou C) no painel de sítios. A câmera desce até ele e o painel de dados mostra o perfil do horizonte e as métricas daquele lugar.
+4. Aperte **“Reproduzir”** na linha do tempo e veja o mês sinódico (29,53 dias) passar: o Sol e a Terra sobem e descem em relação ao horizonte do sítio, nas velocidades de 6 h/s ou 1 d/s.
+5. Compare os três sítios repetindo o passo 3 — a pergunta que o ARTEMIS responde para cada um é dupla: **tem Sol ali?** (energia) e **dá para ver a Terra dali?** (comunicação).
+
+No celular, os painéis de sítios, dados e tempo recolhem pelos botões do topo, para a cena 3D ficar com a tela.
+
+---
+
+## 📐 Como ler os resultados
+
+Para cada sítio, o núcleo calcula primeiro o **perfil de horizonte**: em cada um dos 360 azimutes (0° = norte, 90° = leste), qual é a elevação do ponto mais alto do terreno naquela direção, já descontada a curvatura da Lua (raio de 1.737,4 km). Depois, hora a hora ao longo de um mês sinódico, ele compara a elevação do Sol e da Terra com o horizonte na direção deles:
+
+| Estado | Significado |
+|---|---|
+| Visível | O disco inteiro (Sol ou Terra) está acima do horizonte |
+| Parcial | Parte do disco está acima e parte atrás do terreno |
+| Oculto | O disco inteiro está abaixo do horizonte |
+
+Dessa série hora a hora saem as métricas do painel:
+
+| Métrica | O que ela diz |
+|---|---|
+| Sol visível / Terra com visada | Percentual do mês sinódico em que o corpo está visível ou parcial |
+| Maior período de Sol | A maior janela contínua de Sol, em horas — é o que dimensiona bateria e operação |
+| Transições do Sol | Quantas vezes o Sol entra ou sai de vista no mês |
+
+---
+
+## 🔢 Os três sítios, em números
+
+Valores calculados pelo núcleo sobre o terreno sintético (os mesmos que os testes conferem):
+
+| Sítio | Horizonte (mín.–máx.) | Sol visível | Maior período de Sol | Transições | Terra com visada |
+|---|---|---|---|---|---|
+| A — piso da cratera | 8,77°–10,95° | 0,0% | 0 h | 0 | 0,0% |
+| B — pico | −0,09°–19,43° | 52,8% | 270 h | 2 | 0,0% |
+| C — borda da cratera | −0,09°–28,05° | 33,0% | 234 h | 2 | 36,2% |
+
+A leitura é direta: no piso da cratera (A), o horizonte nunca baixa de 8,77°, e o Sol simulado nunca passa disso — um pouso ali ficaria no escuro o mês inteiro. O pico (B) é o campeão de Sol, com uma janela contínua de 270 horas, mas nunca enxerga a Terra. A borda (C) troca parte do Sol por comunicação: é o único dos três com visada para a Terra. É exatamente esse tipo de troca que a escolha de um local de pouso precisa pesar.
+
+---
+
+## ✅ O que é real e o que é demonstração
+
+| Parte | Estado |
+|---|---|
+| Algoritmo de horizonte (ray marching com curvatura lunar) | Real |
+| Visibilidade geométrica do Sol e da Terra e métricas | Real |
+| Relevo (DEM de 128 x 128 sobre 40 x 40 km) | Sintético, gerado por código — não é dado LOLA |
+| Posições do Sol e da Terra | Simuladas — não são efemérides SPICE |
+| Lua, textura do terreno e céu | Gerados por código, sem imagem pronta |
+
+---
+
+## 🧪 Testes
+
+`npm test` roda 11 verificações do núcleo científico, sem navegador: o mergulho do horizonte sem terreno confere com a fórmula analítica, os azimutes de norte e leste apontam para onde devem, a curvatura bate com o valor esperado a 9 km, o piso da cratera recebe menos Sol que o pico, e nenhum perfil gera NaN. O núcleo (`js/core.js`) não depende do DOM justamente para poder ser testado assim, direto no Node.
+
+---
+
+## 📖 Glossário rápido
+
+| Termo | Significado |
+|---|---|
+| DEM | Modelo digital de elevação: a grade de alturas do terreno |
+| Azimute | Direção no plano horizontal, em graus a partir do norte |
+| Elevação | Altura angular acima do horizonte local, em graus |
+| Mês sinódico | O ciclo completo das fases, 29,53 dias — o “dia” de um lugar na Lua |
+| Ray marching | Avançar passo a passo ao longo de uma direção amostrando o terreno, para achar o ponto mais alto |
+| LOLA | O altímetro a laser da sonda LRO, que mapeou o relevo real da Lua |
+| SPICE | O sistema de efemérides da NASA para posições reais de corpos celestes |
 
 ---
 
