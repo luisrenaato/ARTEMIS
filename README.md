@@ -215,6 +215,9 @@ Não. O `package.json` não declara dependências: `npm test` só executa `node 
 **O que aparece na aba e ao compartilhar o link?**
 A página declara `lang="pt-BR"`, título "ARTEMIS — Lunar Landing Site Navigator" e viewport com `viewport-fit=cover` para telas com notch (`index.html`). Limite honesto: ainda não há meta description, theme-color nem favicon, então a prévia ao compartilhar pode vir sem descrição e com ícone padrão do navegador.
 
+**E se a cena 3D não carregar?**
+Confira duas coisas: internet, porque o Three.js r128 vem do CDN cdnjs (`index.html`), e WebGL ativo no navegador, porque a cena é desenhada com `THREE.WebGLRenderer` com antialiasing (`js/app.js`). Limite honesto: ainda não há tela de reserva nem aviso amigável se o CDN ou o WebGL falharem — nesse caso a página pode abrir sem a Lua 3D. Ao girar ou redimensionar a janela, a cena se reajusta sozinha: o código escuta `resize`, atualiza tamanho e proporção da câmera (`js/app.js`) e reorganiza os painéis (`js/ui.js`).
+
 ## ♿ Acessibilidade
 
 - A cena 3D, a navegação de painéis e os controles de tempo (reproduzir/pausar, velocidade e instante) têm `aria-label` em português, para leitor de tela anunciar o que cada controle faz.
