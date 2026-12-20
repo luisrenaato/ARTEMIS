@@ -197,6 +197,9 @@ Não. O código próprio não usa `localStorage`, cookies nem chamadas de rede (
 **Por que acompanhar um mês sinódico inteiro, e não um dia só?**
 Porque na Lua o ciclo de luz de um lugar dura 29,53 dias. Uma foto de um instante não diz se haverá energia e comunicação ao longo da missão; a série hora a hora, com os estados visível, parcial e oculto, é o que permite comparar os sítios com justiça.
 
+**E no celular, ele aguenta?**
+A cena limita a resolução de desenho a no máximo 2× a densidade da tela (`js/app.js`), para não gastar GPU à toa, e em telas de até 700px os painéis laterais abrem um de cada vez (`js/ui.js`) — o botão **Limpar** esconde todos para ver só a Lua. Limite honesto: o FPS real ainda não foi medido num aparelho físico; até essa medição, trate o desempenho no celular como promissor, não provado.
+
 ## ♿ Acessibilidade
 
 - A cena 3D, a navegação de painéis e os controles de tempo (reproduzir/pausar, velocidade e instante) têm `aria-label` em português, para leitor de tela anunciar o que cada controle faz.
