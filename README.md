@@ -180,6 +180,22 @@ Para apresentar o ARTEMIS sem enrolar, nesta ordem:
 
 ---
 
+## ❓ Perguntas frequentes
+
+**Precisa instalar alguma coisa para abrir?**
+Não. É só abrir o `index.html` no navegador — o único requisito é internet, para carregar o Three.js via CDN. Node.js só entra para rodar os testes do núcleo (`npm test`).
+
+**Os números dos sítios A, B e C valem para a Lua de verdade?**
+Não ainda. Eles são calculados sobre o terreno sintético e com posições simuladas do Sol e da Terra. O que já é real é o método: o algoritmo de horizonte com curvatura e as métricas de visibilidade são os mesmos que serão usados quando entrarem os dados do LOLA e as efemérides SPICE.
+
+**Por que o Sítio A nunca vê o Sol?**
+Porque ele fica no piso de uma cratera de 9 km de raio: o horizonte dele nunca baixa de 8,77° em nenhuma direção, e o Sol simulado nunca sobe acima disso ao longo do mês sinódico. É o exemplo mais claro do problema que o ARTEMIS existe para mostrar — lugar plano não é o mesmo que lugar bom para pousar.
+
+**Por que acompanhar um mês sinódico inteiro, e não um dia só?**
+Porque na Lua o ciclo de luz de um lugar dura 29,53 dias. Uma foto de um instante não diz se haverá energia e comunicação ao longo da missão; a série hora a hora, com os estados visível, parcial e oculto, é o que permite comparar os sítios com justiça.
+
+---
+
 ## 📌 Status
 
 Incremento 1 concluído: três locais candidatos avaliáveis na cena 3D. Próximo passo planejado: dados reais (LOLA e SPICE) no lugar dos sintéticos.
